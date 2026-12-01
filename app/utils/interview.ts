@@ -44,14 +44,6 @@ export const levels: SelectOption[] = [
   { label: 'Lead / Principal', value: 'lead' },
 ]
 
-export const categories: SelectOption[] = [
-  { label: 'General and HR', value: 'general' },
-  { label: 'Behavioural', value: 'behavioural' },
-  { label: 'Role-specific', value: 'technical' },
-  { label: 'Leadership', value: 'leadership' },
-  { label: 'Mixed', value: 'mixed' },
-]
-
 export const difficulties: SelectOption[] = [
   { label: 'Guided', value: 'guided' },
   { label: 'Standard', value: 'standard' },
@@ -66,6 +58,33 @@ export const durations: SelectOption[] = [
   { label: '20 minutes', value: '20', disabled: true },
   { label: '30 minutes', value: '30', disabled: true },
 ]
+
+/** Case interviews need at least 15 minutes (PRD §14.7), so they unlock with 15-minute sessions. */
+export const caseMinimumMinutes = 15
+const longSessionsOpen = durations.some((option) => Number(option.value) >= caseMinimumMinutes && !option.disabled)
+
+export const categories: SelectOption[] = [
+  { label: 'General and HR', value: 'general' },
+  { label: 'Behavioural', value: 'behavioural' },
+  { label: 'Role-specific', value: 'technical' },
+  { label: 'Leadership', value: 'leadership' },
+  { label: 'Mixed', value: 'mixed' },
+  { label: 'Salary negotiation', value: 'salary' },
+  { label: longSessionsOpen ? 'Case interview' : 'Case interview (needs 15 min)', value: 'case', disabled: !longSessionsOpen },
+]
+
+/** Roles where a case interview is a common part of the process. Others can still choose it. */
+export const caseRoles = ['consulting', 'product-management', 'operations', 'finance', 'general-management']
+
+/** Optional details for a salary negotiation. Sent to the interviewer and the scorer; never required. */
+export interface NegotiationDetails {
+  target: string
+  offer: string
+  currency: string
+  other: string
+}
+
+export const emptyNegotiation: NegotiationDetails = { target: '', offer: '', currency: '', other: '' }
 
 export const styles: SelectOption[] = [
   { label: 'Friendly recruiter', value: 'friendly' },
@@ -94,7 +113,9 @@ const groups = {
 }
 
 export function labelFor(group: keyof typeof groups, value: string) {
-  return groups[group].find((option) => option.value === value)?.label ?? value
+  const label = groups[group].find((option) => option.value === value)?.label ?? value
+  // The lock note belongs in the picker, not in saved interviews or summaries.
+  return label.replace(/ \(needs \d+ min\)$/, '')
 }
 
 const previousLabels: Record<string, string> = {
@@ -117,7 +138,37 @@ export function readSetup(query: Record<string, unknown>): InterviewSetup {
     }
   }
 
+  // A case interview shorter than the minimum is not a fair case; give it the minimum length.
+  if (setup.category === 'case' && Number(setup.duration) < caseMinimumMinutes) {
+    setup.duration = String(caseMinimumMinutes)
+  }
+
   return setup
+}
+
+/** Negotiation details carried in the interview link as salary_target, salary_offer, and so on. */
+export function readNegotiation(query: Record<string, unknown>): NegotiationDetails {
+  const read = (key: string, max: number) => {
+    const raw = query[key]
+    const value = Array.isArray(raw) ? raw[0] : raw
+    return typeof value === 'string' ? value.trim().slice(0, max) : ''
+  }
+  return {
+    target: read('salary_target', 80),
+    offer: read('salary_offer', 80),
+    currency: read('salary_currency', 12),
+    other: read('salary_other', 300),
+  }
+}
+
+export function negotiationQuery(details: NegotiationDetails) {
+  const entries = Object.entries({
+    salary_target: details.target,
+    salary_offer: details.offer,
+    salary_currency: details.currency,
+    salary_other: details.other,
+  }).filter(([, value]) => value.trim())
+  return Object.fromEntries(entries)
 }
 
 export function setupQuery(setup: InterviewSetup) {

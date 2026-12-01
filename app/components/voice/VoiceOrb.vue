@@ -17,33 +17,49 @@ const props = withDefaults(defineProps<{
   level?: number
   size?: number
   interactive?: boolean
+  /** Interviewer is blue. The coach is violet, so coaching never looks like a formal interview. */
+  tone?: 'interviewer' | 'coach'
 }>(), {
   state: 'idle',
   level: 0,
   size: 220,
   interactive: false,
+  tone: 'interviewer',
 })
 
-const labels: Record<OrbState, string> = {
-  idle: 'Interviewer is idle',
-  speaking: 'Interviewer is speaking',
-  listening: 'You are speaking',
-  processing: 'Interviewer is thinking',
-  connecting: 'Connecting to the interviewer',
-  error: 'The interviewer needs attention',
-}
-
-const label = computed(() => labels[props.state])
+const label = computed(() => {
+  const who = props.tone === 'coach' ? 'coach' : 'interviewer'
+  const labels: Record<OrbState, string> = {
+    idle: `The ${who} is idle`,
+    speaking: `The ${who} is speaking`,
+    listening: 'You are speaking',
+    processing: `The ${who} is thinking`,
+    connecting: `Connecting to the ${who}`,
+    error: `The ${who} needs attention`,
+  }
+  return labels[props.state]
+})
 
 // State colours (RGB). The glass body and the particles both blend toward these.
-const colours: Record<OrbState, [number, number, number]> = {
-  idle: [30, 128, 255],
-  speaking: [30, 128, 255],
-  listening: [18, 19, 22],
-  processing: [96, 150, 255],
-  connecting: [146, 152, 163],
-  error: [229, 72, 77],
+const palettes: Record<'interviewer' | 'coach', Record<OrbState, [number, number, number]>> = {
+  interviewer: {
+    idle: [30, 128, 255],
+    speaking: [30, 128, 255],
+    listening: [18, 19, 22],
+    processing: [96, 150, 255],
+    connecting: [146, 152, 163],
+    error: [229, 72, 77],
+  },
+  coach: {
+    idle: [124, 92, 246],
+    speaking: [124, 92, 246],
+    listening: [18, 19, 22],
+    processing: [156, 130, 250],
+    connecting: [146, 152, 163],
+    error: [229, 72, 77],
+  },
 }
+const colours = palettes[props.tone]
 
 interface Params {
   amp: number // surface deformation

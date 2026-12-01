@@ -79,12 +79,16 @@ const names: Record<string, string> = {
   '/dashboard/practise': 'Practise',
   '/dashboard/learning': 'Learning',
   '/dashboard/history': 'History',
+  '/dashboard/coaching': 'Coaching',
   '/dashboard/progress': 'Progress',
   '/dashboard/settings': 'Settings',
 }
 
 const section = computed(() => {
-  const match = Object.keys(names).find((path) => route.path === path || route.path.startsWith(`${path}/`))
+  // Longest path first, so a nested path wins over its parent.
+  const match = Object.keys(names)
+    .sort((a, b) => b.length - a.length)
+    .find((path) => route.path === path || route.path.startsWith(`${path}/`))
   return match ? names[match] : 'Overview'
 })
 

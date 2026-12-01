@@ -5,7 +5,8 @@ import { isFeedback } from '../../../utils/interviews'
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
   const workspace = getQuery(event).workspace
-  const columns = 'id, created_at, role, level, category, feedback, transcript'
+  // All columns, so the list keeps working before optional columns (duration_seconds) are migrated.
+  const columns = '*'
   let query = serverSupabase(event).from('interviews').select(columns).eq('user_id', user.id)
   if (workspace === 'general') {
     query = query.is('workspace_id', null)
@@ -31,6 +32,9 @@ export default defineEventHandler(async (event) => {
     role: row.role,
     level: row.level,
     category: row.category,
+    difficulty: typeof row.difficulty === 'string' ? row.difficulty : '',
+    duration: typeof row.duration === 'string' ? row.duration : '',
+    durationSeconds: Number.isFinite(row.duration_seconds) && row.duration_seconds > 0 ? row.duration_seconds : null,
     feedback: isFeedback(row.feedback) ? row.feedback : null,
     transcript: lines(row.transcript),
   }))

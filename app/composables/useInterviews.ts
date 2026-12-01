@@ -26,11 +26,17 @@ export function useInterviews() {
     }
   }
 
+  /** Delete an interview and drop it from the list. Throws so the page can show an error. */
+  async function remove(id: string) {
+    await $fetch(`/api/v1/interviews/${id}`, { method: 'DELETE' })
+    interviews.value = interviews.value.filter((interview: InterviewRecord) => interview.id !== id)
+  }
+
   watch(activeId, () => {
     if (following) {
       load(true)
     }
   })
 
-  return { interviews, pending, error, load }
+  return { interviews, pending, error, load, remove }
 }

@@ -2,7 +2,7 @@
 
 ## Product Requirements Document & Engineering Blueprint
 
-**Document status:** Revised product specification
+**Document status:** Living product specification (aligned with the shipped app)
 
 **Product name:** Working title — CUE
 
@@ -10,11 +10,13 @@
 
 **Platform:** Web application
 
-**Initial audience:** Technology professionals
+**Initial audience:** Technology and business professionals preparing for interviews
 
 **Experience levels:** Entry-level, junior, mid-level, senior and leadership
 
-**Core technology:** Nuxt 3, Vue 3, TypeScript, Supabase and ElevenLabs
+**Core technology:** Nuxt 3, Vue 3, TypeScript, Supabase, ElevenLabs and xAI (Grok)
+
+**Out of scope for now:** Code-assessment interviews that ingest a GitHub repository or live preview URL.
 
 ---
 
@@ -79,20 +81,31 @@ The product should help candidates develop genuine competence rather than memori
 
 ## 2.1 Initial market
 
-Technology professionals across different career stages and specialisations.
+Professionals across technology and neighbouring business careers.
 
-Initial professional categories:
+**Technology**
 
-- Software engineering (frontend, backend and full-stack).
+- Frontend, backend and full-stack engineering.
 - Product management.
-- Product design and UX/UI.
+- Product design.
 - Data analytics and data science.
-- Quality assurance and software testing.
-- DevOps, cloud and infrastructure.
+- Quality assurance.
+- DevOps and cloud.
 - Cybersecurity.
 - Technical project management.
 
-The initial product should have particular depth in software engineering, while its architecture and content model should support additional technology disciplines.
+**Business**
+
+- Consulting.
+- Marketing.
+- Sales.
+- Operations.
+- Finance.
+- Human resources.
+- Customer success.
+- General management.
+
+The interview loop is the same for every role. Role-specific depth comes from the job description, the CV text and the interview category, not from a separate product per industry.
 
 ## 2.2 Experience levels
 
@@ -186,23 +199,27 @@ Names accept letters from any language, spaces, hyphens and apostrophes, up to 5
 
 ### Settings
 
-Candidates manage their details from a single Settings page with three sections:
+Candidates manage their details from a single Settings page:
 
 1. **Personal details:** first and last name, stored in `public.profiles`. Both are required and can be edited at any time.
-2. **Preparation profile:** specialisation, experience level, target role and preparation goals.
+2. **Preparation profile:** specialisation, experience level, target role, preparation goals and an optional job description.
 3. **CV:** an optional upload area for the candidate's CV.
+
+### Password reset
+
+Candidates can request a reset link from `/auth/forgot-password`. The link signs them in through `/auth/callback` and opens `/auth/update-password` so they can choose a new password.
 
 ### CV upload
 
-- Accepted formats: PDF, DOC and DOCX, up to 5 MB.
+- Accepted formats: PDF, DOC and DOCX, up to 5 MB. Selectable text is extracted from PDF and DOCX. Old `.doc` files and scans may store without readable words.
 - Candidates can drag and drop a file or browse for one.
 - One current CV per profile. Uploading a new file replaces the current one.
 - Candidates can remove their CV at any time. Practice works without one.
 - Clear errors are shown for unsupported types, empty files and files over the limit.
 - After upload, the CV is shown with its name, size and upload date, with options to replace or remove it.
 - The CV is private to the candidate and is never shared with employers.
-- The uploaded CV feeds the CV analysis described in section 3.3.
-- Storage: CVs are kept in a private Supabase Storage bucket at `cvs/<user id>/cv.<ext>`. The app only ever shows them through signed links that expire after an hour.
+- On upload, the server extracts plain text (up to about 8000 characters) and stores it as `cv_text`. That text is what the interviewer and the post-call scorer can use. Structured CV analysis is roadmap, not current behaviour.
+- Storage: profile CVs are kept in a private Supabase Storage bucket at `cvs/<user id>/cv.<ext>`. The app only ever shows them through signed links that expire after an hour.
 
 ## 3.2 Interview setup and personalisation
 
@@ -217,103 +234,48 @@ Initial configuration options:
 - Interview duration.
 - Interviewer personality or style.
 
-Suggested interview categories:
+Interview categories in the product:
 
-**General and HR interviews**
+| Label | Value | Focus |
+| --- | --- | --- |
+| General and HR | `general` | Motivation, strengths, recruiter-style questions |
+| Behavioural | `behavioural` | Past situations, decisions and outcomes |
+| Role-specific | `technical` | Concepts, trade-offs and real situations from the role (not tech-only) |
+| Leadership | `leadership` | Mentoring, direction and influence |
+| Mixed | `mixed` | A blend of the above |
 
-- Introduction and career history.
-- Motivation and career goals.
-- Strengths and weaknesses.
-- Salary expectations.
-- General professional questions.
+Difficulty options: Guided, Standard, Challenging, Extreme.
 
-**Behavioural interviews**
+Duration options: 5, 10, 15, 20 and 30 minutes. The product may gate longer durations while validating demand; the default is 5 minutes.
 
-- Handling difficult situations.
-- Conflict resolution.
-- Team collaboration.
-- Failure and lessons learned.
-- Ownership and achievements.
-- Decision-making.
+Interviewer styles:
 
-**Technical interviews**
+- Friendly recruiter.
+- Specialist interviewer.
+- Hiring manager.
+- Challenging interviewer.
+- Extreme interviewer.
 
-- Technical fundamentals.
-- Concept explanation.
-- Practical implementation.
-- Problem-solving.
-- Debugging and troubleshooting.
-- Architecture and system design.
-- Technical trade-offs.
-
-**Leadership interviews**
-
-- Mentorship.
-- Team management.
-- Technical direction.
-- Strategic decision-making.
-- Handling disagreements.
-- Organisational impact.
-
-Candidates should be able to select a specific interview category or request a mixed interview that combines relevant categories.
+These styles influence conversational behaviour, not the evaluation rubric.
 
 ## 3.3 Optional CV and job description personalisation
 
 Candidates preparing for an actual job opportunity can provide additional information to make their practice more relevant.
 
+### Current behaviour
+
 Optional inputs:
 
-- The CV used when applying for the position.
-- The job description.
-- Company name.
-- Company website.
-- Interview stage.
-- Additional information about the interview.
+- Profile CV (file + extracted text).
+- Profile job description (plain text on Settings).
+- Workspace goals and job description (when a workspace is open).
+- Workspace CV text (optional; if empty, the interview uses the profile CV).
 
-The platform should analyse the submitted information and generate an interview context.
+How personalisation works today:
 
-### CV analysis
-
-Identify:
-
-- Professional experience.
-- Technical skills.
-- Projects and achievements.
-- Responsibilities and ownership.
-- Technologies used.
-- Claims that an interviewer could reasonably explore.
-
-### Job description analysis
-
-Identify:
-
-- Required skills.
-- Preferred skills.
-- Experience expectations.
-- Key responsibilities.
-- Technical competencies.
-- Behavioural expectations.
-- Potential interview areas.
-
-### Combined preparation context
-
-The platform should compare the candidate's experience with the job requirements.
-
-For example:
-
-A candidate applying for a Senior Frontend Engineer role submits a CV demonstrating Vue.js experience and a job description requiring Vue 3, TypeScript, performance optimisation and scalable frontend architecture.
-
-The system can identify:
-
-- Areas where the candidate has demonstrated experience.
-- Skills that are explicitly required by the employer.
-- Potential gaps to prepare for.
-- Projects from the CV that may attract follow-up questions.
-- Relevant technical and behavioural interview categories.
-
-The AI interviewer can then ask questions such as:
-
-"You mentioned working on a banking application. Can you describe a challenging technical problem you encountered and how you approached solving it?"
+- Extracted CV text and the job description are passed into the ElevenLabs session as dynamic variables, and again into the post-call scoring context.
+- The live interviewer and the scorer treat empty fields as absent.
+- There is no separate structured analysis of skills, gaps or claim lists yet.
 
 Important principles:
 
@@ -323,44 +285,29 @@ Important principles:
 - The platform must not claim to know the actual questions a company will ask.
 - The candidate should be able to review and update their interview context.
 
+### Roadmap
+
+Structured CV analysis, job-description analysis, company name / website / interview stage fields, and an explicit CV-versus-JD gap summary remain future work.
+
 ## 3.4 Learning centre
 
 A structured learning experience that teaches candidates how to approach different interview scenarios.
 
-Learning categories:
+### Shipped lessons
 
-**Behavioural interviews**
+The learning centre currently includes a small foundational set:
 
 - Tell me about yourself.
 - Describe a difficult situation.
-- Tell me about a failure.
-- Explain how you handle conflict.
-- Describe a significant achievement.
-
-**Technical interviews**
-
-- Explaining technical concepts.
-- Problem-solving approaches.
-- Architecture and system design.
-- Debugging and troubleshooting.
-- Technical decision-making.
-- Trade-offs and engineering principles.
-
-**Recruitment and HR interviews**
-
-- Career history.
-- Salary expectations.
-- Motivation and career goals.
+- Explain a concept from your work.
 - Strengths and weaknesses.
-- Questions to ask recruiters.
+- Mentoring and direction.
 
-**Leadership interviews**
+After an interview, the weakest score can point the candidate to one of these lessons.
 
-- Team management.
-- Mentorship.
-- Conflict resolution.
-- Technical direction.
-- Decision-making under uncertainty.
+### Roadmap content
+
+A broader catalogue remains planned across behavioural, role-specific, recruitment/HR and leadership topics (for example salary expectations, failure, conflict, architecture, system design and strategic decision-making). Lesson completion tracking is also roadmap.
 
 Each lesson should contain:
 
@@ -391,8 +338,8 @@ Core capabilities:
 - Interruption handling.
 - Interview timer.
 - Live transcript.
-- Ability to pause or end an interview.
-- Session persistence.
+- Ability to end an interview.
+- Optional pause (mute and freeze the timer; the agent may still finish speaking).
 - Session completion and transcript processing.
 
 The interviewer should adapt questions based on previous responses.
@@ -406,17 +353,6 @@ Example:
 **Follow-up:** "How would you determine whether lazy loading or caching would provide the greatest benefit in this particular situation?"
 
 The agent should assess the depth of the answer before deciding what to ask next.
-
-### Interviewer personalities
-
-Possible interviewer styles:
-
-- Friendly recruiter.
-- Professional technical interviewer.
-- Hiring manager.
-- Challenging interviewer.
-
-These styles should influence conversational behaviour, not the underlying evaluation standards.
 
 ### Interviewer behaviour
 
@@ -458,11 +394,12 @@ Required controls:
 
 - Microphone on/off.
 - Camera on/off.
-- Pause interview.
 - End interview.
 - Transcript visibility.
 - Session timer.
-- Connection status.
+- Connection / status indicator.
+
+Pause is supported in the voice session layer and may be exposed in the room UI when it is reliable enough for candidates.
 
 ### Optional user video
 
@@ -499,99 +436,100 @@ Video should not be used to infer personality, intelligence, confidence or emplo
 
 ## 3.7 Interview assessment engine
 
-The assessment engine evaluates completed interviews independently from the live interviewer.
+The assessment engine evaluates completed interviews independently from the live interviewer. Scoring runs after the call on the full transcript (session-level), not question-by-question during the conversation.
 
-Each answer should be evaluated against a defined rubric.
+### Evaluation dimensions (shipped)
 
-Suggested evaluation dimensions:
+| Key | Label | What is evaluated |
+| --- | --- | --- |
+| `communication` | Communication | How clearly and professionally the candidate spoke |
+| `roleFit` | Role fit | How well answers matched the stated role and context |
+| `problemSolving` | Problem-solving | Reasoning, structure and handling of hard questions |
+| `clarity` | Clarity | Whether answers were easy to follow |
+| `confidence` | Confidence | Composure and conviction in delivery |
 
-| Dimension | What is evaluated |
-| --- | --- |
-| Relevance | Did the candidate answer the question? |
-| Structure | Was the response organised logically? |
-| Technical accuracy | Were technical explanations correct? |
-| Depth | Did the candidate demonstrate sufficient understanding? |
-| Practical application | Could the candidate connect concepts to real experience? |
-| Clarity | Was the explanation understandable? |
-| Evidence | Did the candidate provide examples or supporting details? |
+Each dimension is scored from 1 to 10. An overall score is derived from those dimensions. The scorer also returns strengths, weaknesses, coaching feedback and a short tip.
 
-Not every dimension applies equally to every question. The rubric must adapt to the question category and seniority.
+### Short-session rule
 
-Assessment outputs:
+If the call lasted three minutes or less, the product skips scoring and does not invent feedback. History still records that the session ended without a score.
 
-- Overall session summary.
-- Question-by-question assessment.
-- Identified strengths.
-- Missing information.
-- Technical inaccuracies.
-- Suggested answer improvements.
-- Recommended learning resources.
-- Personalised next steps.
+### Principles
 
-Scores should be accompanied by evidence from the actual response and clear explanations.
+- Scores must be based on observable performance in the transcript, not assumptions about background.
+- They are coaching estimates, not predictions of hiring outcomes.
+- Communication quality and role substance should both be reflected in the five-dimension model.
 
-They should be treated as coaching estimates, not objective predictions of hiring outcomes.
+### Roadmap
 
-Technical factual correctness must be assessed separately from communication quality.
+Question-by-question scoring, richer evidence quotes and expanded rubrics (for example separate technical-depth or leadership axes) may return later without rewriting the interview loop.
 
 ## 3.8 Personalised coaching
 
-The coaching engine converts assessment results into actionable learning activities.
+After each scored interview, the candidate receives:
 
-Examples:
+- Strengths and weaknesses.
+- Coaching feedback.
+- A short tip.
+- A suggested learning lesson based on the weakest dimension when a match exists.
 
-- Candidate repeatedly struggles with STAR responses.
-- Candidate understands frontend concepts but cannot explain architectural trade-offs.
-- Candidate gives lengthy answers without addressing the question.
-- Candidate struggles to explain personal contributions to team projects.
-- Candidate provides technically correct answers but insufficient practical examples.
+Coaching should feel constructive, specific and respectful.
 
-The system should recommend relevant lessons and targeted practice.
+### Roadmap
 
-Candidates should also be able to retry questions and compare their new responses with previous attempts.
+Richer recommendations (follow-up scenarios, topic drills, retry-and-compare on the same question) remain future work.
 
 ## 3.9 Progress tracking
 
-The dashboard should provide:
+### Shipped
 
-- Interview history.
-- Preparation progress.
-- Strength and weakness trends.
-- Practice frequency.
-- Performance by interview category.
-- Frequently missed concepts.
-- Recommended next exercises.
-- Progress across repeated attempts.
+- Interview history with scores and feedback.
+- Aggregate averages across completed interviews.
+- Performance broken down by interview category.
+- A simple improvement rate versus the previous session when enough history exists.
+- Suggested focus areas derived from weaker dimensions.
 
-Progress should be based on comparable assessment rubrics and repeated attempts, not simply an average of unrelated scores.
+### Roadmap
+
+Score trends over time, difficulty breakdowns, richer pattern detection and practice-streak indicators remain future work.
 
 ## 3.10 Interview preparation workspaces
 
-Candidates should be able to save and organise their preparation sessions.
+Workspaces let candidates prepare for a specific role or opportunity without changing their global profile.
 
-A workspace represents a particular preparation goal or job opportunity.
+### Workspace model
 
-Examples:
+Typical uses:
 
-- General Senior Frontend Engineer preparation.
-- Company X — Senior Frontend Engineer.
-- Company Y — Full-stack Engineer.
-- System Design Practice.
+- Preparing for a specific job application.
+- Practising for a particular company or interview stage.
+- Keeping General practice separate from targeted preparation.
 
-Each workspace can contain:
+Each workspace stores:
 
-- Role and experience level.
-- Optional CV.
-- Optional job description.
-- Interview context.
-- Preparation plan.
-- Practice sessions.
-- Assessment reports.
-- Learning recommendations.
+- Name and optional company.
+- Interview stage (for example phone screen, technical, final).
+- Goals and job description text.
+- Its own CV upload (optional; if empty, the interview uses the profile CV).
+- Interview history scoped to that workspace.
 
-This allows candidates to prepare for multiple opportunities without mixing their preparation history.
+### General practice
 
-A user should also be able to practise without creating a company-specific workspace.
+Every candidate has an implicit General practice space. Interviews started outside a named workspace belong there. General practice is always available and cannot be deleted.
+
+### Workspace CV
+
+- Same formats and limits as the profile CV (PDF, DOC, DOCX, up to 5 MB).
+- Stored under `cvs/<user id>/workspaces/<workspace id>/cv.<ext>`.
+- Extracted text is kept on the workspace so interviews can personalise without re-reading the file.
+
+### Interview scoping
+
+Starting an interview from a workspace attaches that workspace to the session. Feedback and history for that session stay associated with the workspace. Candidates can switch between workspaces without losing progress on others.
+
+### Privacy
+
+Workspaces and workspace CVs are private to the candidate under the same rules as profile data. They are never shared with employers.
 
 ---
 
@@ -599,26 +537,21 @@ A user should also be able to practise without creating a company-specific works
 
 ## 4.1 First-time user
 
-1. Creates an account with Google, or their first name, last name, email and password.
-2. Selects a professional specialisation.
-3. Selects experience level.
-4. Identifies target role.
-5. Selects preparation goals.
-6. Optionally uploads a CV and provides a job description.
-7. Receives a recommended preparation plan.
-8. Starts with a recommended learning module or mock interview.
+1. Creates an account with Google, or their first name, last name, email and password (email confirmation when required).
+2. Completes onboarding: specialisation, experience level, target role and preparation goals.
+3. Optionally uploads a CV and provides a job description in Settings.
+4. Opens Practice, Learning or a Workspace from the dashboard.
+5. Configures and starts a mock interview, or opens a learning lesson.
 
 ## 4.2 Returning user
 
-1. Opens their preparation dashboard.
-2. Reviews recommended learning activities.
-3. Selects an existing preparation workspace or creates a new one.
-4. Configures a mock interview.
-5. Completes a voice-based interview.
-6. Receives a detailed assessment.
-7. Reviews areas for improvement.
-8. Repeats relevant questions or lessons.
-9. Tracks progress over time.
+1. Opens the dashboard.
+2. Optionally opens a workspace or stays in General practice.
+3. Configures a mock interview (category, difficulty, duration, style).
+4. Completes a voice-based interview.
+5. Leaves the room; the browser saves the transcript and requests scoring asynchronously.
+6. Opens History to see feedback when scoring finishes (or a missed-score state if scoring failed).
+7. Optionally follows the suggested learning lesson and practises again.
 
 ## 4.3 Core coaching cycle
 
@@ -634,30 +567,33 @@ The first release should focus on proving that candidates can practise realistic
 
 ## 5.1 MVP features
 
-| Feature | Priority |
-| --- | --- |
-| User registration and authentication | Must have |
-| Candidate profile | Must have |
-| Role and experience selection | Must have |
-| Interview configuration | Must have |
-| CV upload | Should have |
-| Job description input and analysis | Should have |
-| Foundational learning centre | Must have |
-| ElevenLabs voice interviewer | Must have |
-| Contextual follow-up questions | Must have |
-| Animated voice orb | Must have |
-| Microphone controls | Must have |
-| Optional user webcam | Should have |
-| Live transcript | Must have |
-| Post-interview evaluation | Must have |
-| Personalised improvement suggestions | Must have |
-| Interview history | Must have |
-| Basic progress dashboard | Must have |
-| Interview preparation workspaces | Should have |
-| Question retry and comparison | Should have |
+| Feature | Priority | Status |
+| --- | --- | --- |
+| User registration and authentication (email + Google) | Must have | Shipped |
+| Password reset | Must have | Shipped |
+| Candidate profile and Settings | Must have | Shipped |
+| Role and experience selection (tech + business) | Must have | Shipped |
+| Interview configuration (category, difficulty, duration, style) | Must have | Shipped |
+| Profile and workspace CV upload with text extraction | Must have | Shipped |
+| Job description as plain text context | Must have | Shipped |
+| Structured CV / JD analysis engines | Should have | Roadmap |
+| Foundational learning centre | Must have | Shipped (small set) |
+| ElevenLabs voice interviewer | Must have | Shipped |
+| Contextual follow-up questions | Must have | Shipped |
+| Animated voice orb | Must have | Shipped |
+| Microphone and camera controls | Must have | Shipped |
+| Live transcript | Must have | Shipped |
+| Browser-first interview save + post-call scoring | Must have | Shipped |
+| Skip scoring for calls ≤ 3 minutes | Must have | Shipped |
+| Interview history and basic progress | Must have | Shipped |
+| Interview preparation workspaces | Must have | Shipped |
+| Question retry and comparison | Should have | Phase 2 |
 
 ## 5.2 Later features
 
+- Structured CV and job-description analysis.
+- Richer progress analytics and streaks.
+- Broader learning catalogue and lesson completion tracking.
 - Real-time AI video avatar.
 - Advanced video interview experiences.
 - Multiple languages.
@@ -665,8 +601,6 @@ The first release should focus on proving that candidates can practise realistic
 - Recruiter and employer portal.
 - Community features.
 - Subscription and payment infrastructure.
-- Additional professional industries.
-- Advanced progress analytics.
 
 ## 5.3 MVP boundaries
 
@@ -674,14 +608,14 @@ We should deliberately avoid:
 
 - Building a full recruitment marketplace.
 - Connecting to real employer applicant tracking systems.
-- Supporting every professional industry immediately.
 - Developing our own speech recognition or voice synthesis engine.
 - Building dedicated video conferencing infrastructure.
+- Code-assessment interviews that ingest a GitHub repository or live preview URL.
 - Implementing AI facial-expression or emotion detection.
 - Claiming to predict whether someone will get hired.
 - Introducing complex subscription infrastructure before validating demand.
 
-The first version should support technology professionals and deliver an excellent voice-interview experience.
+The first version should support technology and business professionals and deliver an excellent voice-interview experience.
 
 ---
 
@@ -703,68 +637,44 @@ The first version should support technology professionals and deliver an excelle
 | LLM provider | xAI — Grok |
 | Voice infrastructure | ElevenLabs Agents |
 | Browser audio/video | Browser Media APIs |
-| Background processing | Supabase Queues or a suitable background worker |
 | Deployment | Nuxt-compatible hosting |
 | Monitoring | Structured logging and error tracking |
 
 ### AI and voice responsibilities
 
-**xAI (Grok) — Intelligence layer**
-
-Responsible for:
-
-- CV extraction and analysis.
-- Job description analysis.
-- Candidate and job requirement matching.
-- Interview context generation.
-- Interview question generation.
-- Answer evaluation.
-- Structured assessment reports.
-- Coaching feedback.
-- Personalised learning recommendations.
-
-**ElevenLabs — Voice interaction layer**
+**ElevenLabs — Live interviewer**
 
 Responsible for:
 
 - AI interviewer voice.
 - Speech recognition and synthesis.
-- Real-time conversational interaction.
+- Real-time conversational interaction and follow-ups.
 - Turn-taking and interruption handling.
 - Voice session management.
 - Conversation events and transcripts.
+- Using dynamic variables (role, CV text, job description, category, style, and so on) supplied when the session starts.
 
-The two providers should have clearly separated responsibilities. xAI powers the application's reasoning and assessment capabilities, while ElevenLabs provides the conversational voice experience.
+**xAI (Grok) — Post-call intelligence**
 
-All xAI and ElevenLabs API calls involving private credentials should be managed through the Nuxt server.
+Responsible today for:
 
-### AI service architecture
+- Session-level scoring from the transcript.
+- Strengths, weaknesses, coaching feedback and a short tip.
+- Mapping weak dimensions to a suggested learning lesson.
 
-Create a dedicated AI service abstraction:
+Roadmap uses of xAI (not required for the current loop):
 
-```
-server/services/ai/
-├── xai/
-│   ├── client.ts
-│   ├── cv-analysis.ts
-│   ├── job-analysis.ts
-│   ├── question-generation.ts
-│   ├── answer-evaluation.ts
-│   └── coaching.ts
-│
-├── prompts/
-│   ├── interview-context.ts
-│   ├── question-generation.ts
-│   ├── evaluation.ts
-│   └── coaching.ts
-│
-└── types/
-    └── ai-responses.ts
-```
+- Structured CV and job-description analysis.
+- Explicit CV-versus-JD matching summaries.
+- Richer coaching plans and question banks.
 
-Keep model names and provider-specific configuration centralised. This allows us to change Grok models or introduce another LLM provider later without rewriting the application.
+The live interviewer must not call xAI on every turn. ElevenLabs owns the conversation; xAI scores after the call.
 
-**Important:** The live interviewer should not depend on a separate, unnecessary LLM call for every interaction if ElevenLabs is already handling its conversational intelligence. We should deliberately decide which reasoning happens inside the ElevenLabs agent and which happens through our xAI services.
+All xAI and ElevenLabs API calls involving private credentials must run on the Nuxt server.
+
+### Server organisation
+
+Business logic lives in `server/utils/` (for example `interviews.ts`, `xai.ts`, `cvText.ts`, `workspaces.ts`, `profile.ts`, `auth.ts`, `supabase.ts`). API routes under `server/api/v1/` stay thin and call those helpers. A deeper `server/services/` tree is optional later if modules grow large enough to need it.
 
 ## 6.2 Architecture overview
 
@@ -786,18 +696,12 @@ Responsibilities:
 
 Responsibilities:
 
-- Application business logic.
-- Authentication and authorisation checks.
-- Candidate profile management.
-- Job description processing.
-- Interview configuration.
-- Question and rubric management.
-- Secure ElevenLabs integration.
-- Interview session management.
-- Transcript ingestion.
-- Assessment orchestration.
-- Learning recommendations.
-- Progress tracking.
+- Authentication checks and profile / workspace APIs.
+- CV upload, storage and text extraction.
+- Secure ElevenLabs signed-URL session creation.
+- Interview persistence (browser-first save, webhook fallback).
+- Post-call scoring orchestration via xAI.
+- Interview history retrieval.
 
 ### Voice layer — ElevenLabs
 
@@ -805,199 +709,108 @@ Responsibilities:
 
 - Conversational voice interaction.
 - Speech recognition and synthesis.
-- Real-time conversational turn management.
-- Dynamic interview context.
-- Tool invocation.
-- Conversation events.
-- Post-call transcription and analysis where configured.
+- Real-time turn management and follow-ups.
+- Dynamic variables for interview context.
+- Conversation events and transcripts.
 
-### Intelligence layer — AI services
+### Intelligence layer — xAI
 
-Responsibilities:
+Responsibilities today:
 
-- CV extraction.
-- Job description analysis.
-- Interview context generation.
-- Question generation.
-- Answer evaluation.
-- Coaching feedback.
-- Personalised learning recommendations.
+- Post-call structured scoring and coaching text.
 
-Keep this layer provider-independent so the underlying language model can be changed without rewriting the application.
+Keep the integration thin (`server/utils/xai.ts`) so the model or provider can change without rewriting the app.
 
 ### Data layer — Supabase
 
 Responsibilities:
 
 - User authentication.
-- Candidate profiles.
-- Uploaded documents.
-- Job descriptions.
-- Interview sessions.
-- Conversation transcripts.
-- Questions and evaluation rubrics.
-- Assessment reports.
-- Learning progress.
-- Preparation workspaces.
+- Candidate profiles (including CV metadata and extracted text).
+- Preparation workspaces (including workspace CV text).
+- Interview sessions, transcripts and scores.
+- Row Level Security for candidate-owned data.
 
-## 6.3 Suggested application structure
+## 6.3 Application structure (current shape)
 
 ```
-ai-interview-coach/
-│
+cue/
 ├── app/
-│   ├── components/
-│   │   ├── ui/
-│   │   ├── interview/
-│   │   ├── voice/
-│   │   ├── assessment/
-│   │   ├── learning/
-│   │   └── dashboard/
-│   │
-│   ├── composables/
-│   │   ├── useInterview.ts
-│   │   ├── useVoiceSession.ts
-│   │   ├── useTranscript.ts
-│   │   ├── useMediaDevices.ts
-│   │   └── useAssessment.ts
-│   │
-│   ├── features/
-│   │   ├── onboarding/
-│   │   ├── preparation/
-│   │   ├── interviews/
-│   │   ├── learning/
-│   │   ├── assessments/
-│   │   └── progress/
-│   │
-│   ├── pages/
+│   ├── components/          # UI, interview room, learning, workspaces
+│   ├── composables/         # Voice session, profile, workspaces, etc.
+│   ├── pages/               # Dashboard, practice, interview, history, settings, auth
 │   ├── layouts/
-│   ├── stores/
+│   ├── middleware/
 │   ├── types/
-│   └── utils/
+│   └── utils/               # Interview option catalogues, shared helpers
 │
 ├── server/
-│   ├── api/
-│   │   ├── auth/
-│   │   ├── profiles/
-│   │   ├── documents/
-│   │   ├── job-descriptions/
-│   │   ├── preparation/
-│   │   ├── learning/
-│   │   ├── interviews/
-│   │   ├── assessments/
-│   │   └── webhooks/
-│   │
-│   ├── services/
-│   │   ├── ai/
-│   │   ├── elevenlabs/
-│   │   ├── interview/
-│   │   ├── assessment/
-│   │   ├── coaching/
-│   │   └── preparation/
-│   │
-│   ├── utils/
-│   │   ├── supabase.ts
-│   │   ├── auth.ts
-│   │   ├── storage.ts
-│   │   └── validation.ts
-│   │
-│   └── middleware/
+│   ├── api/v1/
+│   │   ├── profiles/        # Profile read/update, CV upload/delete
+│   │   ├── workspaces/      # CRUD, active workspace, workspace CV
+│   │   ├── interviews/      # Session signed URL, save interview, list history
+│   │   └── webhooks/elevenlabs/
+│   ├── utils/               # interviews, xai, cvText, workspaces, profile, auth, supabase
+│   ├── middleware/
+│   └── routes/              # Auth callback, robots, sitemap
 │
-├── shared/
-│   ├── types/
-│   └── schemas/
-│
-├── supabase/
-│   ├── migrations/
-│   ├── seed.sql
-│   └── config.toml
-│
+├── supabase/                # Migrations and local config
 ├── public/
-└── docs/
-    ├── product-requirements.md
-    ├── architecture.md
-    ├── database-design.md
-    └── evaluation-framework.md
+└── docs/                    # PRD and related product docs
 ```
 
 ## 6.4 Backend design principles
 
-Even though Nuxt handles both frontend and backend responsibilities, the application should maintain clear separation of concerns.
-
-- API routes should remain relatively thin.
-- Business logic should live in service modules.
-- Database access should be organised and reusable.
-- Input validation should happen on the server.
-- AI integrations should be isolated.
-- External provider credentials must remain server-side.
-- Long-running tasks should be handled asynchronously.
-
-The application should begin as a modular monolith rather than unnecessary microservices.
+- API routes stay thin; logic lives in `server/utils/`.
+- Input validation happens on the server.
+- Provider credentials never leave the server.
+- Interview save is browser-first after the call; the ElevenLabs webhook is a fallback.
+- Scoring is asynchronous relative to leaving the interview room.
+- Prefer a modular monolith over premature microservices.
 
 ## 6.5 Separate the interviewer from the evaluator
 
 This is a fundamental architectural decision.
 
-### Interviewer agent
+### Interviewer agent (ElevenLabs)
 
-The interviewer should be optimised for real-time conversational performance.
+- Conducts the interview in real time.
+- Uses configured category, difficulty, duration, style and context variables.
+- Asks follow-up questions and manages conversational flow.
+- Does not coach during a formal simulation; wrap-up should feel like a real interview close.
 
-It should:
+### Evaluation engine (xAI, post-call)
 
-- Conduct interviews.
-- Follow the configured interview structure.
-- Ask relevant follow-up questions.
-- Maintain context.
-- Manage conversational flow.
-- Avoid providing coaching feedback during formal simulations.
+- Runs after the interview on the full transcript.
+- Returns the five-dimension scores plus strengths, weaknesses, coaching and tip.
+- Skips scoring when the call lasted three minutes or less.
 
-### Evaluation engine
+### Coaching presentation (app)
 
-The evaluator should operate after an interview or practice exercise.
+- History and feedback UI surface the score payload.
+- Weakest dimension can point to a learning lesson.
 
-It should:
+These remain separate logical concerns even though they share the Nuxt server.
 
-- Retrieve the transcript.
-- Identify individual questions and answers.
-- Match responses against the relevant evaluation rubric.
-- Generate evidence-based assessments.
-- Identify gaps and misconceptions.
-- Return structured evaluation data.
+## 6.6 ElevenLabs integration and interview save
 
-### Coaching engine
+Secure connection flow:
 
-The coaching engine uses assessment results to:
-
-- Explain what was missing.
-- Teach relevant answer frameworks.
-- Provide illustrative improvements.
-- Recommend targeted lessons.
-- Generate retry exercises.
-
-These should be separate logical services, even if they initially share the same Nuxt server application.
-
-## 6.6 ElevenLabs integration
-
-The backend must securely manage the ElevenLabs integration.
-
-Recommended connection flow:
-
-1. Candidate starts an interview.
-2. Nuxt server validates the authenticated user and interview session.
-3. Nuxt server requests a signed connection URL from ElevenLabs.
-4. Browser establishes the voice session using the temporary signed URL.
-5. Conversation events and transcript updates are processed.
-6. Session completion triggers persistence and post-interview assessment.
+1. Candidate configures and starts an interview.
+2. Nuxt server validates the authenticated user.
+3. Nuxt server requests a signed connection URL from ElevenLabs and passes dynamic variables (name, role, level, category, style, CV text, job description, duration, and so on).
+4. Browser establishes the voice session with the temporary signed URL.
+5. Live transcript updates in the room.
+6. When the candidate leaves, the browser navigates to History immediately and POSTs the transcript to save and score asynchronously.
+7. The ElevenLabs webhook remains a fallback path for persistence if the browser save does not complete.
 
 Important requirements:
 
 - Never expose the ElevenLabs API key in the browser.
 - Use temporary signed URLs for client-side connections.
-- Validate that users can access the interview session.
-- Configure agent instructions with the interview context.
-- Use appropriate server-side tools for backend actions.
-- Validate incoming webhooks.
-- Make webhook processing idempotent.
+- Validate authenticated access on session creation and save.
+- Validate incoming webhooks and keep processing idempotent where possible.
+- Do not block the candidate in the interview room waiting for scoring.
 
 ## 6.7 Browser camera and audio handling
 
@@ -1020,204 +833,114 @@ No dedicated video conferencing service is required for the initial implementati
 
 Supabase PostgreSQL will serve as the primary application database.
 
-Suggested entities:
+### Shipped entities (conceptual)
 
 | Entity | Purpose |
 | --- | --- |
-| Profiles | Candidate first and last name (implemented, see DATABASE.md), profile and professional preferences |
-| CandidateSkills | Skills and proficiency information |
-| Documents | Uploaded CVs and document metadata (file name, size, type, storage path, upload date) |
-| JobDescriptions | Submitted job opportunity information |
-| JobRequirements | Extracted skills and competencies |
-| PreparationWorkspaces | Saved preparation goals or job opportunities |
-| PreparationPlans | Personalised preparation plans |
-| LearningModules | Educational content |
-| LearningProgress | Completed lessons and exercises |
-| InterviewSessions | Interview configuration and lifecycle |
-| InterviewQuestions | Questions used during sessions |
-| InterviewAnswers | Candidate responses and transcript segments |
-| EvaluationRubrics | Assessment criteria and weights |
-| AnswerEvaluations | Per-answer evaluation results |
-| InterviewReports | Aggregated session feedback |
-| CoachingRecommendations | Suggested improvements |
-| PracticeAttempts | Repeated attempts and comparisons |
+| Profiles | Name, specialisation, experience level, target role, goals, job description text, CV metadata and extracted `cv_text` |
+| Workspaces | Named preparation contexts with company, stage, goals, job description, CV metadata and `cv_text` |
+| Interviews | Session config, duration, transcript, scores, coaching fields, workspace association, timestamps |
+
+Learning content is currently shipped as app data (lesson catalogue), not a full learning-progress schema.
+
+### Roadmap entities
+
+Finer-grained tables for per-question evaluations, preparation plans, lesson completion, extracted job requirements and practice-attempt comparison may be added later. Schema changes should not silently rewrite historical scores.
 
 ## 7.1 Important relationships
 
 - One authenticated user has one candidate profile.
-- One profile has at most one current CV. Replacing a CV supersedes the previous document. Removing it deletes the file from storage.
-- One candidate can have multiple preparation workspaces.
-- One workspace can contain optional documents and job descriptions.
-- One workspace can contain multiple preparation plans and interview sessions.
-- One candidate can also create general practice sessions without a workspace.
-- One interview session contains multiple questions and answers.
-- One answer can have one or more evaluation records.
-- One assessment can produce multiple coaching recommendations.
-
-The database should support historical evaluation versions so that changing an assessment rubric does not silently rewrite previous reports.
+- One profile has at most one current CV; replacing supersedes the previous file.
+- One candidate can have many workspaces; General practice interviews have no workspace id.
+- One workspace optionally has its own CV; otherwise interviews use the profile CV text.
+- One interview belongs to one candidate and optionally one workspace, and stores transcript plus session-level scores.
 
 ## 7.2 Security requirements
 
-Use Supabase Row Level Security to ensure that candidates can only access their own:
-
-- Profiles.
-- Documents.
-- Preparation workspaces.
-- Interview sessions.
-- Transcripts.
-- Assessment reports.
-- Learning progress.
+Use Supabase Row Level Security so candidates can only access their own profiles, CVs, workspaces, interviews and transcripts.
 
 Use server-side access for privileged operations. Never expose the Supabase service-role key in client-side code.
 
-Uploaded CVs should be stored in private storage buckets with appropriately restricted access.
+Uploaded CVs stay in private storage buckets with restricted access.
 
 ---
 
 # 8. API Design
 
-Initial REST-style Nuxt server endpoints:
+Shipped Nuxt server endpoints:
 
 ```
-/api/v1/profiles
-/api/v1/documents
-/api/v1/job-descriptions
-/api/v1/preparation
-/api/v1/workspaces
-/api/v1/learning
-/api/v1/interviews
-/api/v1/interviews/{id}
-/api/v1/interviews/{id}/start
-/api/v1/interviews/{id}/complete
-/api/v1/interviews/{id}/transcript
-/api/v1/assessments
-/api/v1/assessments/{id}
-/api/v1/coaching
-/api/v1/progress
-/api/v1/integrations/elevenlabs
-/api/v1/webhooks/elevenlabs
+GET    /api/v1/profiles
+PATCH  /api/v1/profiles
+POST   /api/v1/profiles/cv
+DELETE /api/v1/profiles/cv
+
+GET    /api/v1/workspaces
+POST   /api/v1/workspaces
+PATCH  /api/v1/workspaces/{id}
+DELETE /api/v1/workspaces/{id}
+POST   /api/v1/workspaces/active
+POST   /api/v1/workspaces/{id}/cv
+DELETE /api/v1/workspaces/{id}/cv
+
+POST   /api/v1/interviews/session
+POST   /api/v1/interviews
+GET    /api/v1/interviews
+
+POST   /api/v1/webhooks/elevenlabs
 ```
 
 Important backend operations:
 
-**Upload CV**
+**Profile and CV**
 
-`POST /api/v1/documents` accepts one PDF, DOC or DOCX file up to 5 MB. Validate the type and size on the server, store the file in a private bucket, replace any existing CV for the profile and return the document metadata. `DELETE /api/v1/documents/{id}` removes it.
+`GET` / `PATCH /api/v1/profiles` read and update name and preparation fields. `POST` / `DELETE /api/v1/profiles/cv` upload or remove the profile CV (PDF, DOC, DOCX, up to 5 MB), extract text server-side and store metadata plus `cv_text`.
 
-**Update profile**
+**Workspaces**
 
-`GET /api/v1/profiles` returns the candidate's name. `PATCH /api/v1/profiles` updates first and last name (implemented), and later the preparation preferences. Both apply the same name rules as sign-up, and run as the signed-in user so RLS applies.
-
-**Create preparation plan**
-
-Accept candidate profile and optional job requirements, then return a structured preparation plan.
-
-**Create interview session**
-
-Accept role, experience level, interview type, duration, difficulty and optional preparation workspace.
+CRUD for workspaces, set active workspace, and upload or remove a workspace CV with the same rules as the profile CV.
 
 **Start voice session**
 
-Validate candidate access and issue temporary ElevenLabs connection credentials.
+`POST /api/v1/interviews/session` validates the signed-in user and returns a temporary ElevenLabs signed URL plus the dynamic variables for the agent.
 
-**Complete interview**
+**Save interview (browser-first)**
 
-Validate the session and trigger transcript processing and evaluation.
+`POST /api/v1/interviews` accepts transcript and session context from the client after the call ends, persists the interview, and runs scoring when duration is greater than three minutes. `GET /api/v1/interviews` returns history for the signed-in user (optionally scoped by workspace).
 
-**Receive conversation webhook**
+**Webhook fallback**
 
-Receive completed conversation data from ElevenLabs, verify authenticity, deduplicate events and persist relevant information.
-
-**Generate assessment**
-
-Run the evaluation engine against the stored transcript and the appropriate rubric.
-
-**Retrieve progress**
-
-Return historical performance and improvement trends.
+`POST /api/v1/webhooks/elevenlabs` may persist or complete an interview when the browser save path did not run. Validate authenticity and avoid duplicate destructive writes where possible.
 
 ---
 
 # 9. Interview Evaluation Framework
 
-The assessment engine must not rely on a single generic score.
+Scoring is session-level today: one rubric pass over the full transcript after the call.
 
-Every question should have a defined evaluation rubric.
+### Dimensions
 
-Example:
+Communication, role fit, problem-solving, clarity and confidence — each scored 1–10, plus an overall score.
 
-Question: "Describe a challenging technical problem you solved."
+### Output fields
 
-Applicable dimensions:
+- `scores` for the five dimensions and overall.
+- `strengths` and `weaknesses`.
+- `coaching` feedback text.
+- `tip` short next step.
+- Optional lesson suggestion derived from the weakest dimension.
 
-- Context and problem definition.
-- Ownership and responsibility.
-- Investigation and reasoning.
-- Technical solution.
-- Trade-off awareness.
-- Outcome and reflection.
+### Guardrails
 
-Each dimension should have clearly defined performance levels.
+- Skip scoring when duration ≤ 3 minutes.
+- Do not invent feedback when there is nothing meaningful to score.
+- Prefer STAR-style structure for behavioural answers when it helps, without punishing other clear structures.
+- Never penalise accent, or infer intelligence, personality or employability from voice alone.
+- Treat scores as coaching estimates, not hiring predictions.
 
-Example scoring:
+### Roadmap
 
-| Score | Description |
-| --- | --- |
-| 1 | Missing or fundamentally incorrect |
-| 2 | Limited understanding or explanation |
-| 3 | Adequate response with some gaps |
-| 4 | Strong, relevant and well-supported response |
-| 5 | Excellent depth, clarity and evidence |
-
-The evaluation output should include:
-
-- Score per dimension.
-- Supporting transcript excerpts.
-- Explanation of the score.
-- Missing elements.
-- Suggested improvements.
-- Recommended practice.
-
-For technical questions, factual correctness should be assessed separately from communication quality.
-
-For behavioural questions, use appropriate frameworks such as STAR, but don't require candidates to follow one rigid format when another clear structure is effective.
-
-The system should never penalise a candidate for their accent or infer intelligence, personality or employability from their voice.
-
-## 9.1 Evaluation output structure
-
-The assessment engine should return structured data that can be stored and rendered consistently.
-
-Example:
-
-```
-{
-  "question": "How do you approach performance optimisation?",
-  "scores": {
-    "relevance": 4,
-    "technical_accuracy": 3,
-    "depth": 3,
-    "practical_application": 4,
-    "clarity": 4
-  },
-  "strengths": [
-    "Mentioned relevant optimisation techniques",
-    "Connected the answer to practical experience"
-  ],
-  "improvements": [
-    "Explain how performance bottlenecks are identified",
-    "Discuss trade-offs between caching and lazy loading"
-  ],
-  "evidence": [
-    {
-      "excerpt": "I usually start with lazy loading and caching",
-      "observation": "Relevant techniques were identified, but the reasoning behind choosing them was not explained."
-    }
-  ]
-}
-```
-
-This is an illustrative contract, not a final schema.
+Per-question rubrics, transcript evidence excerpts and expanded dimension sets may return later. Historical scores should remain readable even if the rubric evolves.
 
 ---
 
@@ -1324,99 +1047,485 @@ This gives us an early indication of whether the platform is actually improving 
 
 # 13. Development Roadmap
 
-## Phase 1 — Product and engineering foundation
+## Done — Core product loop
 
-- Finalise interview categories.
-- Define question taxonomy.
-- Design evaluation rubrics.
-- Create initial question bank.
-- Establish design system.
-- Set up Nuxt application.
-- Configure Supabase project.
-- Create initial database schema.
-- Implement authentication.
+- Nuxt app, Supabase auth (email + Google), password reset.
+- Onboarding, Settings, profile CV and job description text.
+- Business and technology roles; interview categories, difficulty, duration and styles.
+- ElevenLabs voice interviews with orb, mic/camera, transcript and timer.
+- Browser-first interview save, ≤3-minute skip, xAI five-dimension scoring.
+- Interview history and basic progress.
+- Workspaces with scoped CV, goals and history.
+- Foundational learning lessons with weak-dimension suggestions.
 
-**Deliverable:** Working application foundation.
+## Next — Phase 2: Coaching that improves answers (section 14)
 
-## Phase 2 — Interview preparation and learning
+- AI voice coaching session after the interview (built first).
+- Feedback for each question, with evidence from the transcript.
+- Retry a question and compare.
+- Quick drills.
+- Progress trends, weekly practice goal and warm-up.
+- Salary negotiation and case interview categories.
 
-- Build candidate onboarding.
-- Implement role and experience selection.
-- Build interview configuration.
-- Implement foundational learning modules.
-- Create optional CV upload.
-- Create optional job description input.
-- Implement job requirement extraction.
-- Generate personalised preparation context.
+Ongoing alongside Phase 2:
 
-**Deliverable:** Candidates can configure practice sessions and access relevant learning content.
+- Reliability monitoring and clearer recovery when a score is missing.
+- Prompt and rubric refinement from real-user testing.
+- Broader learning catalogue and lesson completion tracking.
 
-## Phase 3 — Voice interviewer and interview room
+## Then — Phase 3: Preparing for a real opportunity (section 15)
 
-- Create ElevenLabs agent.
-- Configure interviewer instructions.
-- Implement secure signed URL generation.
-- Build microphone controls.
-- Build animated voice orb.
-- Implement live transcript.
-- Add optional webcam support through browser APIs.
-- Implement contextual follow-ups.
-- Add session timer and controls.
-- Persist interview sessions.
+- Story bank.
+- Interview date, CV-against-job-description analysis and countdown plan.
+- Notes after a real interview.
+- Delivery stats.
 
-**Deliverable:** Candidates can complete realistic voice-based interviews with optional self-video.
+## Later — Platform expansion
 
-## Phase 4 — Assessment and coaching
-
-- Build transcript processing.
-- Implement evaluation rubrics.
-- Generate structured assessments.
-- Build feedback interface.
-- Implement personalised coaching.
-- Implement question retry.
-- Compare multiple attempts.
-
-**Deliverable:** Candidates can understand their mistakes and practise improving them.
-
-## Phase 5 — Progress and refinement
-
-- Build interview history.
-- Implement preparation workspaces.
-- Add progress dashboard.
-- Implement personalised recommendations.
-- Add reliability monitoring.
-- Improve agent prompts and evaluations.
-- Conduct real-user testing.
-
-**Deliverable:** A complete initial MVP ready for controlled public testing.
+- Real-time AI video avatar and richer video experiences.
+- Multiple languages.
+- Human coaching, recruiter portal, community.
+- Subscriptions after demand is validated.
 
 ---
 
-# 14. Initial Acceptance Criteria
+# 14. Phase 2: Coaching that improves answers
 
-The MVP is ready for initial release when:
+## 14.1 Goal
 
-1. A candidate can create an account with their first and last name, or with Google, and complete their professional profile.
-2. A candidate can select a technology role and experience level.
-3. A candidate can configure an interview category, duration and difficulty.
-4. A candidate can practise without uploading a CV or job description.
-5. A candidate can optionally submit a CV and job description for personalised preparation.
-   - A candidate can edit their name and upload, replace or remove a CV from Settings.
-6. The platform can generate relevant interview questions.
-7. A candidate can start and complete a voice interview.
-8. The AI interviewer can ask relevant contextual follow-up questions.
-9. The candidate can see an animated voice orb reflecting conversation states.
-10. The candidate can enable or disable their webcam.
-11. The candidate can access the interview transcript.
-12. The evaluation engine can produce structured, evidence-supported feedback.
-13. The candidate can retry questions and receive a new assessment.
-14. The platform can save and retrieve interview history.
-15. Candidate data is protected and sessions are securely authenticated.
-16. The application can handle interrupted sessions and failed background processing gracefully.
+Phase 1 delivered the loop of practising, getting a score and reviewing history. Phase 2 makes the **improve** step real: candidates should understand exactly which answers held them back, talk it through with a coach, try those answers again and see that they got better.
+
+Phase 2 features, in build order:
+
+| Order | Feature | Section | Status |
+| --- | --- | --- | --- |
+| 1 | AI voice coaching session after the interview | 14.2 | Built |
+| 2 | Feedback for each question, with evidence | 14.3 | Not started |
+| 3 | Retry a question and compare | 14.4 | Not started |
+| 4 | Quick drills | 14.5 | Not started |
+| 5 | Progress trends, weekly practice goal and warm-up | 14.6 | Built (see notes in 14.6) |
+| 6 | New interview categories: salary negotiation and case interviews | 14.7 | Built; case interviews locked until 15-minute sessions open |
+
+The coach ships first, using the session feedback that exists today. It gets more specific once feedback for each question (14.3) lands, without changing its interface.
+
+## 14.2 AI voice coaching session
+
+### Why
+
+A score tells candidates how they did, not what to do differently. Most people learn more from talking it through than from reading a report. The coach lets them ask "why did I get a low Structure score?" and get an answer about their own interview.
+
+### Experience
+
+- The interview report offers **Talk it through with your coach** once scoring has finished.
+- The coach room reuses the interview room layout, with a visibly different orb colour and a different voice, so candidates never confuse coaching with a formal interview.
+- The coach opens by naming two or three specific moments from the interview (one strength, one or two things to work on) and asks where the candidate wants to start.
+- The candidate leads. They can ask about any question, any score or any piece of feedback.
+- The coach can ask the candidate to try a weak answer again out loud and respond to it conversationally. These in-session retries are not scored. For a scored retry, the coach points to Retry on the report (14.4).
+- The session closes with a short spoken summary and two or three things to practise next. The app saves these as the session's takeaways on the report.
+- Text mode: candidates can choose to chat with the coach in text instead. This covers accessibility, quiet environments and lower running cost.
+
+### Coach behaviour
+
+The coach should:
+
+- Ground every point in the transcript and the saved feedback, quoting what the candidate said where useful.
+- Explain why an answer was strong or weak in terms of what interviewers look for.
+- Teach structure and reasoning (for example STAR for behavioural answers) rather than handing over a script to memorise. If it gives an example answer, it says the example is only an illustration and encourages the candidate to use their own experience.
+- Stay constructive and respectful, in line with "Improvement over judgement".
+
+The coach must not:
+
+- Change or re-issue scores. The evaluator owns scores.
+- Predict hiring outcomes or claim to know what a specific company will ask.
+- Comment on accent, appearance, personality or employability.
+- Make up things the candidate didn't say.
+
+### Rules
+
+- Available only for interviews that have a score. Unscored sessions (three minutes or less, or a failed score) don't offer the coach.
+- Voice sessions are capped at 10 minutes. The coach starts closing at the 9-minute mark.
+- Until pricing exists (see 14.9), a candidate gets one voice coaching session per interview. Text mode has no limit beyond the general rate limits for AI calls.
+- Candidates can revisit past coaching sessions (transcript and takeaways) from the interview report.
+
+### Coaching page
+
+Coaching has its own page in the sidebar, under Review, scoped to the open workspace like History:
+
+- **Your practice list:** every takeaway from every coaching session in one list, newest first, each one showing which interview it came from. Candidates tick items off; done items move to a collapsed "Done" group.
+- **Start a session:** scored interviews, the ones not yet coached first, with Talk and Chat actions.
+- **Past sessions:** every coaching conversation, with its takeaways and transcript.
+- The text chat lives at `/dashboard/coaching/:interviewId`, so the sidebar shows Coaching while chatting. Finishing a session returns here.
+- Coaching that isn't about a past interview ("help me prepare for Friday") is out of scope for now. It overlaps with the Phase 3 countdown plan and story bank.
+
+### Architecture
+
+- **Separate ElevenLabs agent** (`NUXT_ELEVENLABS_COACH_AGENT_ID`) with its own prompt and voice. This keeps the interviewer and the coach apart, as §6.5 requires.
+- `POST /api/v1/coaching/session` checks that the user owns the interview and that it is scored, then returns a signed URL. Dynamic variables: candidate first name, role, level, category, the transcript, the feedback, the job description and the CV text (both optional).
+- Very long transcripts are cut down on the server so the context stays within the agent's limits. Feedback and questions flagged as weak are always kept.
+- Saving follows the existing browser-first pattern, with the webhook as a fallback. After the call, xAI pulls the takeaways out of the coaching transcript.
+- Text mode runs through a server route that streams xAI responses, with the same context and rules as voice.
+
+### Data
+
+New table `coaching_sessions`:
+
+| Column | Notes |
+| --- | --- |
+| `id` | uuid |
+| `user_id` | owner, RLS |
+| `interview_id` | the interview being discussed |
+| `conversation_id` | ElevenLabs id, unique, null for text mode |
+| `mode` | `voice` or `text` |
+| `transcript` | jsonb, same line shape as interviews |
+| `takeaways` | jsonb array of short strings |
+| `duration_seconds` | integer |
+| `created_at` | timestamp |
+
+### API
+
+```
+POST   /api/v1/coaching/session      # signed URL for a voice coaching session
+POST   /api/v1/coaching              # save a coaching session (browser-first)
+GET    /api/v1/coaching?interviewId= # coaching sessions for one interview
+POST   /api/v1/coaching/chat         # text mode, streamed
+```
+
+### Acceptance criteria
+
+1. A scored interview offers a voice or text coaching session. An unscored one does not.
+2. The coach's opening refers to specific moments from that interview.
+3. The coach explains a score when asked, without changing it.
+4. Voice sessions end by 10 minutes, and takeaways appear on the interview report afterwards.
+5. Past coaching sessions can be reopened from the report.
+6. The coach agent's key and the xAI key stay on the server.
+
+## 14.3 Feedback for each question, with evidence
+
+### Why
+
+Feedback for the whole session ("Clarity 3/5") doesn't tell a candidate which answer to fix. Principle 2, "Evidence over generic scoring", needs feedback tied to what the candidate actually said.
+
+### Experience
+
+The interview report gains a **Questions** section listing each interviewer question in order. Each question shows:
+
+- The question as asked.
+- The candidate's answer, collapsed by default.
+- A short rating: Strong, Good or Needs work.
+- What worked: one or two points.
+- What was missing: one or two points, each with a short quote from the answer as evidence.
+- A suggested structure for a stronger answer (an outline, not a script).
+- Buttons for **Retry this question** (14.4) and **Discuss with coach** (14.2). Discuss opens the coach focused on that question.
+
+The overall scores and summary stay at the top of the report, as they are today.
+
+### Rules
+
+- Questions are found by splitting the transcript into turns. Short follow-ups from the interviewer group with their main question, so "Can you say more about that?" doesn't count as a new question.
+- A quote must appear word for word in the candidate's transcript. The server drops any quote it can't find.
+- When the transcript has no answer that can be scored (for example the candidate said "pass"), the question appears with no rating and the note "No answer to assess".
+- Session-level scoring rules are unchanged, including skipping calls of three minutes or less.
+
+### Data and scoring
+
+- The scorer returns the session feedback plus a `questions` array in the same xAI call. Each item: `question`, `answerExcerpt`, `rating`, `worked[]`, `missing[{ point, quote }]`, `structure`.
+- `interviews.feedback` gains `version: 2`. Reports still read old feedback with no `questions` array and simply hide the section.
+- Transcript lines gain an optional `at` (seconds into the call) taken from the ElevenLabs transcript. This lets the report jump to a moment, and Phase 3 delivery stats depend on it.
+
+### Acceptance criteria
+
+1. New scored interviews show feedback for each question, with quotes that appear in the transcript.
+2. Interviews scored before this change still display correctly.
+3. Each question links to Retry and to the coach.
+
+## 14.4 Retry a question and compare
+
+### Why
+
+Seeing a weak answer improve is the clearest proof that the product works. It also measures "Answer improvement" from §12.
+
+### Experience
+
+- From any question on the report, **Retry this question** opens a short voice session. The interviewer asks that question again and the candidate answers. The interviewer may ask one follow-up.
+- After the call, a comparison view shows the original and the new answer side by side: rating, what improved, what is still missing, and quotes from each.
+- Candidates can retry the same question several times. The comparison always shows the original next to the latest attempt, and lists earlier attempts.
+- Attempts appear under the question on the interview report.
+
+### Rules
+
+- Retries are scored per answer, so the three-minute session rule doesn't apply. Instead, an answer under about 20 words isn't scored, and the candidate is told why.
+- A retry uses the same role, level, category, difficulty and context (workspace, CV, job description) as the original interview.
+- A retry session is capped at 3 minutes.
+
+### Architecture
+
+- Uses the interviewer agent with a `mode` dynamic variable (`interview`, `retry` or `drill`) plus the question text. If one prompt can't handle all three modes reliably, split retry and drill into a separate agent.
+- A new single-answer scorer in `server/utils/xai.ts` takes the question, the answer, the context and, for retries, the previous attempt. It returns the same item shape as 14.3, plus a `comparison` block when there is a previous attempt.
+- Retries and drills (14.5) share this scorer and the `answer_attempts` table.
+
+### Data
+
+New table `answer_attempts`:
+
+| Column | Notes |
+| --- | --- |
+| `id` | uuid |
+| `user_id` | owner, RLS |
+| `source` | `retry`, `drill` or `warmup` |
+| `interview_id` | the original interview for retries, otherwise null |
+| `question_index` | the question's position in that interview, for retries |
+| `workspace_id` | null for General practice |
+| `question` | text |
+| `category`, `level`, `difficulty` | as asked |
+| `conversation_id` | ElevenLabs id, unique |
+| `transcript` | jsonb |
+| `feedback` | jsonb, single-answer feedback with an optional comparison |
+| `created_at` | timestamp |
+
+### API
+
+```
+POST   /api/v1/attempts/session   # signed URL for a retry, drill or warm-up
+POST   /api/v1/attempts           # save and score an attempt (browser-first)
+GET    /api/v1/attempts           # filter by interviewId, source or workspaceId
+```
+
+### Acceptance criteria
+
+1. Any question with feedback can be retried by voice.
+2. The comparison shows the original and latest attempts with feedback on each.
+3. Answers that are too short aren't scored, and the candidate is told why.
+4. Attempts stay with their interview and workspace.
+
+## 14.5 Quick drills
+
+### Why
+
+Calls of three minutes or less get no score, so short practice currently earns nothing. Drills give candidates a useful two- to five-minute session they can fit into a busy day.
+
+### Experience
+
+- **Drills** appears next to Practise on the dashboard.
+- The candidate picks a source:
+  - **Your weak spots:** questions rated Needs work in past interviews.
+  - **By category:** questions for the chosen category and level from the question bank.
+  - **From your job description:** generated from the active workspace's job description, if one exists.
+- A drill is one to three questions in a row. Each answer is scored on its own with the single-answer scorer from 14.4.
+- Results show feedback on each answer and offer Retry on any of them.
+
+### Rules
+
+- Same minimum answer length as retries.
+- Drill questions from job descriptions are generated on the server with xAI, cached on the workspace, and regenerated when the job description changes.
+- The question bank is app data (like the lesson catalogue), grouped by category and level.
+
+### Acceptance criteria
+
+1. A candidate can complete a one-question drill in under three minutes and get feedback on that answer.
+2. Weak spots draws on questions rated Needs work.
+3. Drills from job descriptions only appear when a workspace with a job description is active.
+
+## 14.6 Progress trends, weekly practice goal and warm-up
+
+### Score trends
+
+- The Progress page gains a chart of the overall score across interviews over time, with a toggle for each dimension.
+- Filters: category, difficulty and workspace.
+- A breakdown by difficulty sits alongside the existing breakdown by category.
+- Average ratings from retries and drills appear as a separate series. They are never mixed into interview scores.
+- Only scores made with the same rubric are plotted together. If the rubric changes, the chart marks where it changed rather than mixing scales.
+
+### Weekly practice goal
+
+Job seekers rarely practise every day, and losing a daily streak feels like a punishment. Use a weekly goal instead:
+
+- Candidates set a goal of practice days per week in Settings (default 3, range 1–7).
+- A day counts when the candidate completes any of these: a scored interview, a drill, a retry or a coaching session.
+- The dashboard shows this week's progress (for example "2 of 3 days") and how many weeks in a row the goal was met.
+- Days follow the candidate's local time zone, stored on the profile.
+- No penalty, warnings or shaming when a week is missed. The count just starts again.
+
+### Warm-up
+
+- A **Warm up** action in a workspace, meant for the day of a real interview.
+- Three quick drill questions taken from that workspace (weak spots first, then questions from the job description, then general ones), at Guided difficulty.
+- Feedback is light: one encouraging point and one reminder for each answer, without showing ratings.
+- Stored as `answer_attempts` with `source = 'warmup'`. Warm-ups count towards the weekly goal.
+
+### Acceptance criteria
+
+1. Progress shows score trends with filters and a breakdown by difficulty.
+2. The weekly goal can be set and is tracked in the candidate's time zone.
+3. A warm-up runs three questions from the workspace and finishes in under five minutes.
+
+### As built
+
+- **Workspace filter:** Progress follows the open workspace, like History and Coaching, rather than having its own workspace filter. Category and difficulty filters scope everything on the page.
+- **Retry and drill series:** not shown yet, because retries and drills (14.4, 14.5) are not built. The chart shows one measure at a time on a single 1–5 axis.
+- **Time zone:** days are grouped in the browser's time zone, not one stored on the profile. This is correct for the person looking at their own week. A stored time zone becomes necessary only for server-side reminders.
+- **What counts as a practice day:** a scored interview, a coaching session or a warm-up, in any workspace. Drills and retries will count once built.
+- **Warm-up:** runs on the interviewer agent with `session_kind = warmup` rather than on drills. xAI picks three questions from recent areas to work on and the job description, with general questions as a fallback. The interviewer gives the light feedback aloud. Warm-ups are saved to `answer_attempts` without a score. The Warm up button appears on the dashboard's weekly goal card when a workspace is open.
+
+## 14.7 New interview categories
+
+Two new values join the category list in `app/utils/interview.ts`. Both are available for every role. The setup screen suggests them where they fit best.
+
+### Salary negotiation (`salary`)
+
+- **Scenario:** a recruiter or hiring manager discusses salary expectations or makes an offer. The candidate practises stating expectations, responding to an offer, countering, and negotiating benefits and start date.
+- **Optional setup fields:** target range, current offer, currency and anything else under negotiation.
+- **Interviewer behaviour:** realistic pushback that matches the chosen difficulty. At Guided, the interviewer is flexible. At Extreme, they hold firm and test the candidate's reasoning.
+- **Scoring:** the same session dimensions, with guidance for this category (for example, Evidence means backing the ask with skills, impact and market reasoning).
+- **Guardrails:** Cue doesn't state market salary figures as fact. Numbers come from the candidate. The report says that negotiation outcomes depend on the real situation.
+- **Learning:** add a "Salary expectations" lesson to the learning centre.
+
+### Case interview (`case`)
+
+- **Scenario:** a business case in consulting style (for example "A retailer's profits fell 20%. Why?"). The interviewer gives data when asked and expects a structure, hypotheses, simple maths and a recommendation.
+- **Suggested for:** consulting, product management, operations, finance and general management.
+- **Case brief card:** because the case is spoken, the room shows a text card with the prompt and any figures the interviewer has given so far. The card is generated from the case the agent was given at the start, not inferred from the conversation.
+- **Duration:** cases need at least 15 minutes. The category stays locked until 15-minute sessions are enabled.
+- **Scoring:** the same session dimensions, with guidance for cases (Structure covers the framework, Depth covers the analysis, Evidence covers using the data provided).
+- **Cases:** a small set kept as app data, grouped by level and industry.
+- **Learning:** add a "How to approach a case interview" lesson.
+
+### Acceptance criteria
+
+1. Both categories can be selected in setup and are passed to the interviewer as a dynamic variable.
+2. Salary sessions accept the optional setup fields and never present made-up market data.
+3. Case sessions show the case brief card and require at least 15 minutes.
+
+### As built
+
+- **Case brief card:** shows the case prompt only, with a notes pad beside it (on screen only, not saved). The interviewer holds the figures and shares them when asked. This replaces "figures given so far", which would need the app to read the live conversation.
+- **Case library:** four cases in `app/data/cases.ts`, picked at random for the candidate's level.
+- **Locking:** Case interview shows as "Case interview (needs 15 min)" and can't be selected until a 15-minute duration is enabled. Choosing it then raises the duration to 15 minutes automatically.
+- **Agent prompt:** both categories, and the warm-up, need the additions in [INTERVIEWER-AGENT.md](INTERVIEWER-AGENT.md).
+
+## 14.8 Out of scope for Phase 2
+
+- Panel interviews with several interviewers.
+- Recording or replaying audio.
+- Coaching that interrupts a formal interview while it is running.
+- Everything listed in Phase 3.
+
+## 14.9 Open questions
+
+1. **Pricing:** voice coaching, retries and drills all use ElevenLabs minutes. This phase uses usage caps (14.2) until plans and credits are designed. Decide whether pricing comes before or alongside the Phase 2 release.
+2. **Agent setup:** one interviewer agent with a `mode` variable, or separate agents for interviews and for retries and drills. Test the single agent first.
+3. **Rubric:** the score dimensions in §3.7 and §9 should match the dimensions the scorer actually uses before trends (14.6) are built on them.
 
 ---
 
-# 15. Guiding Product Principles
+# 15. Phase 3: Preparing for a real opportunity
+
+## 15.1 Goal
+
+Phase 3 supports candidates in the weeks around a real interview: knowing which stories to tell, planning the time before the interview, learning from the real thing, and refining how they speak.
+
+| Feature | Section |
+| --- | --- |
+| Story bank | 15.2 |
+| Interview date and countdown plan | 15.3 |
+| Notes after a real interview | 15.4 |
+| Delivery stats | 15.5 |
+
+## 15.2 Story bank
+
+### Why
+
+Most behavioural answers draw on a few real stories. Candidates who know their stories answer more clearly. This tackles the problem in §1.2 of people struggling to communicate their contributions and achievements.
+
+### Experience
+
+- A **Stories** page on the dashboard.
+- Cue suggests possible stories taken from the CV text and from strong answers in past interviews. The candidate accepts, edits or dismisses each one.
+- Each story has a title and fields for Situation, Task, Action and Result, plus tags for the kinds of question it can answer (conflict, failure, leadership, impact, ambiguity and so on).
+- A coverage view shows which common kinds of question have a story and which have none.
+- **Practise this story:** a drill (14.5) that asks a question matching the story's tags.
+- Stories can belong to the whole profile or to one workspace.
+
+### Rules
+
+- Suggestions are drafts. Nothing is saved until the candidate accepts it.
+- The coach and the interviewer may refer to saved stories but must not script answers from them. The interview stays a real test of the candidate.
+
+## 15.3 Interview date and countdown plan
+
+### Experience
+
+- Workspaces gain an interview date and time.
+- Cue builds a CV-against-job-description analysis (the structured analysis listed as roadmap in §3.3): requirements the CV supports clearly, requirements it supports weakly, and gaps.
+- From the analysis and the days left, Cue suggests a plan of short daily sessions (for example "Day 3: drill on stakeholder conflict, then review the 'Explain a concept' lesson"). Each item opens the matching drill, lesson or interview.
+- Plan items tick off automatically when the linked activity is completed.
+- On the day, the workspace highlights Warm up (14.6).
+- Optional: add the interview date to the candidate's calendar.
+
+### Rules
+
+- The plan adapts when the date or the job description changes, without deleting completed items.
+- The analysis is guidance and doesn't claim to know what the employer will ask.
+
+## 15.4 Notes after a real interview
+
+### Experience
+
+- After the interview date, the workspace asks: **How did it go?**
+- The candidate logs the questions they were asked (typed or spoken), how each one felt, the overall outcome if known, and the next stage.
+- The questions they log become drill questions in that workspace, and the candidate can retry them straight away.
+- If there is a next stage, the candidate can roll the workspace forward (for example from phone screen to final). History is kept.
+
+### Rules
+
+- Notes are private, like all workspace data.
+- Questions people log may later inform the general question bank only in anonymised, aggregated form, and only with explicit consent. That needs its own decision before it is built.
+
+## 15.5 Delivery stats
+
+### Experience
+
+The interview report gains a **Delivery** section with stats measured from the transcript and its timing:
+
+- Speaking pace (words per minute).
+- Filler words per minute, with the most common ones.
+- Average answer length in seconds, and answers that ran very long or very short.
+- Share of talking time: candidate against interviewer.
+
+Each stat shows a typical range and a short tip. Trends for these stats appear on the Progress page.
+
+### Rules
+
+- Delivery stats are informational and don't affect the session score.
+- Nothing is inferred about confidence, emotion or personality. This follows §5.3 and §9.
+- Results must not penalise accent or non-native speech patterns.
+- These stats need the per-line timing (`at`) added in 14.3.
+
+### Open question
+
+The ElevenLabs speech recognition may remove filler words from transcripts. Check this before committing to the filler-word stat. If they are removed, drop that stat and keep the others.
+
+---
+
+# 16. Initial Acceptance Criteria
+
+The current product is acceptable for controlled public testing when:
+
+1. A candidate can create an account with first and last name, or with Google, confirm email when required, and reset a forgotten password.
+2. A candidate can complete a professional profile across technology or business specialisations and experience levels.
+3. A candidate can configure category, difficulty, duration and interviewer style.
+4. A candidate can practise without a CV or job description.
+5. A candidate can optionally upload a CV (with text extraction) and provide a job description on the profile or a workspace.
+6. A candidate can create, switch and delete workspaces, including a workspace CV, without losing General practice history.
+7. A candidate can start and complete a voice interview with follow-ups, orb, mic/camera controls, timer and live transcript.
+8. Leaving the room navigates to History without waiting for scoring; the browser saves the transcript asynchronously.
+9. Calls longer than three minutes receive five-dimension scores and coaching; shorter calls skip scoring.
+10. History shows scores when ready, and a clear missed-score state when scoring did not complete.
+11. Learning lessons are available and a weak score can suggest a relevant lesson.
+12. Candidate data is protected with authenticated APIs and RLS; provider secrets stay server-side.
+
+---
+
+# 17. Guiding Product Principles
 
 1. **Learning over memorisation:** Teach transferable interview skills.
 2. **Evidence over generic scoring:** Explain why feedback was given.
@@ -1429,55 +1538,41 @@ The MVP is ready for initial release when:
 
 ---
 
-# 16. Immediate Engineering Priorities
+# 18. Immediate Engineering Priorities
 
-Before building the full application, validate the most important product experience.
+The end-to-end voice loop is shipped. Near-term engineering should harden and deepen that loop rather than add new interview modes.
 
-## First engineering milestone: End-to-end voice interview
+Priorities:
 
-Build a vertical slice where a user can:
+1. Reliability of browser-first save, webhook fallback and missed-score UX.
+2. Prompt and rubric quality from real interview transcripts.
+3. Optional structured CV / JD analysis without making uploads mandatory.
+4. Broader learning content and clearer links from feedback to lessons.
+5. Progress views that make improvement over repeated sessions obvious.
 
-1. Select Senior Frontend Engineer.
-2. Choose an interview difficulty and duration.
-3. Start a voice interview.
-4. Hear the AI interviewer ask a relevant question.
-5. Respond through their microphone.
-6. Receive a contextual follow-up question.
-7. Interrupt or pause the conversation.
-8. See the voice orb respond to conversation activity.
-9. Optionally enable their webcam.
-10. View the transcript.
-11. End the interview.
-12. Receive a post-interview evaluation.
+## Product validation
 
-This should be the first major proof of concept.
-
-It will validate the most important technical and product assumptions before investing heavily in dashboards, advanced analytics or other secondary features.
-
-## First product validation
-
-Recruit 5–10 technology professionals to test the initial experience.
+Recruit 5–10 professionals (technology and business) to test the current experience.
 
 Observe:
 
 - Whether the interview feels natural.
 - Whether follow-up questions are relevant.
-- Whether users find the evaluation useful.
-- Whether feedback identifies things they hadn't considered.
-- Whether targeted practice improves subsequent responses.
-- Whether users want to return for another session.
+- Whether scoring and coaching feel useful and fair.
+- Whether History and workspaces match how people prepare.
+- Whether users return for another session.
 
 The goal is to validate that the platform helps people become better at interviews, not simply that they enjoy talking to an AI.
 
 ---
 
-# 17. Final Product Definition
+# 19. Final Product Definition
 
-An AI-powered interview preparation and coaching platform that helps professionals learn interview techniques, practise realistic interviews through natural voice conversations and continuously improve through personalised, evidence-based feedback.
+An AI-powered interview preparation and coaching platform that helps professionals learn interview techniques, practise realistic interviews through natural voice conversations and continuously improve through personalised feedback.
 
-Candidates can practise using a selected professional role and experience level, or optionally provide their CV and a job description to make preparation more specific to an actual opportunity.
+Candidates choose a role and experience level (technology or business), optionally add CV and job-description text, practise in General practice or a workspace, and receive post-call coaching from a five-dimension score.
 
-The platform combines structured learning, adaptive AI interviewing, voice interaction, optional webcam support and post-interview coaching.
+The platform combines structured learning, an ElevenLabs voice interviewer, optional webcam support and xAI-powered session scoring.
 
 **The product's central promise:**
 

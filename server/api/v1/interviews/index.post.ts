@@ -26,6 +26,7 @@ export default defineEventHandler(async (event) => {
       userId: user.id,
       conversationId,
       transcript: lines(body?.transcript),
+      durationSeconds: elapsed,
       variables: {
         role: text(body?.role, 80),
         level: text(body?.level, 80),
@@ -38,6 +39,13 @@ export default defineEventHandler(async (event) => {
         job_description: text(body?.jobDescription, 2000),
         cv: text(body?.cv, 4000),
         workspace_id: text(body?.workspaceId, 80),
+        salary_target: text(body?.salaryTarget, 80),
+        salary_offer: text(body?.salaryOffer, 80),
+        salary_currency: text(body?.salaryCurrency, 12),
+        salary_other: text(body?.salaryOther, 300),
+        case_title: text(body?.caseTitle, 120),
+        case_prompt: text(body?.casePrompt, 600),
+        case_strong_answer: text(body?.caseStrongAnswer, 800),
       },
     })
   } catch (error) {

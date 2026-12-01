@@ -84,6 +84,10 @@ This replaces the earlier forest green proposal.
 | `accent-strong` | `#1D4ED8` | Small blue labels on white |
 | `accent-soft` | `#EEF3FF` | Blue tag backgrounds |
 | `accent-line` | `#D5E1FF` | Blue tag borders, text selection |
+| `coach` | `#7C5CF6` | The coach's orb and live indicator. Violet keeps coaching visibly apart from the interviewer's blue |
+| `coach-strong` | `#5B3FD6` | Small violet labels on white |
+| `coach-soft` | `#F4F1FE` | Coach message and coaching-card backgrounds |
+| `coach-line` | `#E2DDFB` | Coach message and coaching-card borders |
 
 **Aurora (atmosphere only)**
 

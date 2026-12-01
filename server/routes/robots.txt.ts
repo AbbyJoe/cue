@@ -7,6 +7,8 @@ export default defineEventHandler((event) => {
     'Allow: /',
     'Disallow: /dashboard',
     'Disallow: /interview',
+    'Disallow: /coach',
+    'Disallow: /warmup',
     'Disallow: /api/',
     'Disallow: /auth/callback',
     'Disallow: /auth/forgot-password',

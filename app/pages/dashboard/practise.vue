@@ -13,6 +13,24 @@
         <Select id="difficulty" v-model="setup.difficulty" label="Difficulty" :options="difficulties" />
         <Select id="duration" v-model="setup.duration" label="Duration" :options="durations" />
         <Select id="style" v-model="setup.style" label="Interviewer style" :options="styles" />
+
+        <!-- Salary negotiation: optional details. The interviewer uses your numbers; Cue never supplies market figures. -->
+        <fieldset v-if="setup.category === 'salary'" class="grid gap-4 rounded-2xl border border-line bg-sunken/60 p-4 sm:col-span-2 sm:grid-cols-2">
+          <legend class="px-1 text-[13px] font-medium">Negotiation details <span class="font-normal text-ink-faint">(optional)</span></legend>
+          <Field id="salary-target" v-model="negotiation.target" label="Your target range" placeholder="85,000 to 95,000" autocomplete="off" />
+          <Field id="salary-offer" v-model="negotiation.offer" label="Current offer, if any" placeholder="80,000" autocomplete="off" />
+          <Field id="salary-currency" v-model="negotiation.currency" label="Currency" placeholder="GBP" autocomplete="off" />
+          <Field id="salary-other" v-model="negotiation.other" label="Also negotiating" placeholder="Start date, remote days, bonus" autocomplete="off" />
+          <p class="text-xs leading-5 text-ink-faint sm:col-span-2">
+            Cue does not know market rates. Bring your own research; the interviewer works with the numbers you give.
+          </p>
+        </fieldset>
+
+        <p v-if="caseHint" class="flex gap-2.5 rounded-2xl border border-line bg-sunken/60 p-4 text-[13px] leading-5 text-ink-soft sm:col-span-2">
+          <Icon name="Briefcase" :size="16" class="mt-0.5 shrink-0 text-ink-faint" />
+          Case interviews are common for {{ labelFor('role', setup.role).toLowerCase() }} roles. They open once 15-minute sessions are available.
+        </p>
+
         <div class="flex flex-wrap items-center gap-3 border-t border-line pt-5 mt-4 sm:col-span-2">
           <Button type="submit">
             <Icon name="Microphone2" :size="18" />
@@ -38,12 +56,16 @@
 
 <script setup lang="ts">
 import {
+  caseMinimumMinutes,
+  caseRoles,
   categories,
   defaultSetup,
   difficulties,
   durations,
+  emptyNegotiation,
   labelFor,
   levels,
+  negotiationQuery,
   roles,
   setupQuery,
   styles,
@@ -53,6 +75,17 @@ definePageMeta({ layout: 'app' })
 useHead({ title: 'Practise' })
 
 const setup = reactive({ ...defaultSetup })
+const negotiation = reactive({ ...emptyNegotiation })
+
+const caseLocked = computed(() => Boolean(categories.find((option) => option.value === 'case')?.disabled))
+const caseHint = computed(() => caseLocked.value && caseRoles.includes(setup.role))
+
+// A case needs the minimum length; move the duration up when one is chosen.
+watch(() => setup.category, (category) => {
+  if (category === 'case' && Number(setup.duration) < caseMinimumMinutes) {
+    setup.duration = String(caseMinimumMinutes)
+  }
+})
 
 const summary = computed(() => [
   { label: 'Role', value: labelFor('role', setup.role) },
@@ -88,6 +121,7 @@ watch(active, (workspace) => {
 })
 
 function start() {
-  navigateTo({ path: '/interview', query: setupQuery(setup) })
+  const extra = setup.category === 'salary' ? negotiationQuery(negotiation) : {}
+  navigateTo({ path: '/interview', query: { ...setupQuery(setup), ...extra } })
 }
 </script>

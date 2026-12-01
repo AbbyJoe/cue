@@ -37,6 +37,13 @@ export default {
           ink: '#FFFFFF',
         },
         signal: '#2F6BFF',
+        // Violet is the coach's voice colour, kept apart from the interviewer's blue.
+        coach: {
+          DEFAULT: '#7C5CF6',
+          strong: '#5B3FD6',
+          soft: '#F4F1FE',
+          line: '#E2DDFB',
+        },
         // Pastel aurora. Atmosphere and icon tiles only, never text.
         aura: {
           sun: '#FCE9A9',

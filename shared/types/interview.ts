@@ -23,6 +23,11 @@ export interface InterviewRecord {
   role: string
   level: string
   category: string
+  difficulty: string
+  /** Length chosen at setup, e.g. "10 minutes". */
+  duration: string
+  /** How long the call actually lasted. Null for interviews saved before this was recorded. */
+  durationSeconds: number | null
   feedback: InterviewFeedback | null
   transcript: TranscriptLine[]
 }

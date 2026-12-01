@@ -67,9 +67,17 @@ export async function getProfile(supabase: SupabaseClient, userId: string): Prom
     targetRole: row.target_role,
     goals: row.goals,
     jobDescription: row.job_description ?? '',
+    weeklyGoal: await weeklyGoal(supabase, userId),
     cvText,
     cv,
   }
+}
+
+/** The weekly practice goal. Read on its own so profiles still load before its migration runs. */
+async function weeklyGoal(supabase: SupabaseClient, userId: string) {
+  const { data, error } = await supabase.from('profiles').select('weekly_goal').eq('id', userId).maybeSingle()
+  const value = Number(data?.weekly_goal)
+  return !error && Number.isInteger(value) && value >= 1 && value <= 7 ? value : 3
 }
 
 /** Read a CV that was uploaded before its text was stored, and keep the words for next time. */

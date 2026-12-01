@@ -1,8 +1,8 @@
 # Cue
 
-Cue is an interview practice product. People learn how answers are evaluated, practise in a voice conversation, and then review evidence-based feedback.
+Cue is an interview practice product. People learn how answers are evaluated, practise in a voice conversation, and then review coaching feedback.
 
-This repository currently contains the frontend. The server folders are in place, and the API is not implemented yet.
+The Nuxt app includes the UI and the server API (profiles, workspaces, interview sessions, save/score and webhooks). Product intent lives in [docs/PRD.md](docs/PRD.md).
 
 ## Stack
 
@@ -28,7 +28,7 @@ cp .env.example .env
 yarn dev
 ```
 
-The app runs at `http://localhost:3000`. Log in and sign up open the product so the interface can be reviewed. They do not create an account yet.
+The app runs at `http://localhost:3000`. Configure `.env` and Supabase (migrations + Auth URLs) before signing up.
 
 ## Scripts
 
@@ -48,10 +48,11 @@ Copy `.env.example` to `.env`. The two Supabase values are required: the app nee
 | `NUXT_PUBLIC_SUPABASE_URL` | Browser. Supabase project URL. |
 | `NUXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser. Supabase publishable key. |
 | `NUXT_SUPABASE_SECRET_KEY` | Server only. Privileged database access. |
-| `NUXT_XAI_API_KEY` | Server only. Evaluation and document analysis. |
+| `NUXT_XAI_API_KEY` | Server only. Post-call transcript scoring. |
 | `NUXT_XAI_MODEL` | Server only. Model name. |
 | `NUXT_ELEVENLABS_API_KEY` | Server only. Voice session setup. |
 | `NUXT_ELEVENLABS_AGENT_ID` | Server only. Interviewer agent. |
+| `NUXT_ELEVENLABS_COACH_AGENT_ID` | Server only. Coach agent for post-interview coaching. Setup in [docs/COACH-AGENT.md](docs/COACH-AGENT.md). |
 | `NUXT_ELEVENLABS_WEBHOOK_SECRET` | Server only. Post-call webhook verification. |
 
 Anything prefixed with `NUXT_PUBLIC_` is visible in the browser. The secret key and the provider keys must not use that prefix.
@@ -72,7 +73,7 @@ How it works:
 
 The code is in `app/composables/useAuth.ts`, `server/routes/auth/callback.get.ts`, `server/api/v1/profiles/` and `supabase/migrations/`.
 
-Password reset (`/auth/forgot-password`) isn't connected yet.
+Password reset: `/auth/forgot-password` sends a Supabase reset link; `/auth/callback` then `/auth/update-password` completes it. Set Site URL and Redirect URLs in Supabase so local and production links land correctly.
 
 ### Database setup
 
@@ -80,6 +81,11 @@ Run the files in `supabase/migrations/` in order, once each, in Supabase → SQL
 
 1. `20261119000000_profiles.sql`: the `profiles` table, its policies, the sign-up trigger and rows for existing accounts.
 2. `20261119010000_profile_details_and_cv.sql`: preparation details and CV columns, plus the private `cvs` storage bucket and its policies.
+3. The remaining `20261119*` files: interviews, job description, workspaces and CV text.
+4. `20261201000000_coaching_sessions.sql`: coaching sessions for the post-interview coach.
+5. `20261201010000_interview_duration.sql`: how long each interview call lasted.
+6. `20261201020000_takeaway_progress.sql`: which coaching takeaways have been ticked off.
+7. `20261201030000_practice_goal_and_attempts.sql`: the weekly practice goal and the `answer_attempts` table (warm-ups).
 
 See [docs/DATABASE.md](docs/DATABASE.md).
 
@@ -133,12 +139,17 @@ Set `NUXT_PUBLIC_SITE_URL` in production. Share previews need a full image addre
 | `/dashboard` | Overview |
 | `/dashboard/practise` | Interview setup |
 | `/dashboard/learning` | Lessons |
-| `/dashboard/history` | Completed sessions, empty until interviews are stored |
-| `/dashboard/progress` | Comparable progress, empty until evaluations exist |
-| `/dashboard/settings` | Personal details, preparation profile and CV upload, all saved to Supabase |
-| `/interview` | Two-tile interview room with voice visualiser |
+| `/dashboard/workspaces` | Preparation workspaces and workspace CV |
+| `/dashboard/history` | Completed sessions and scores |
+| `/dashboard/coaching` | Practice list of coaching takeaways, sessions to start, and past coaching sessions |
+| `/dashboard/progress` | Score trend, filters by category and difficulty, breakdown by difficulty |
+| `/dashboard/settings` | Personal details, preparation profile, job description and CV |
+| `/interview` | Voice interview room (orb, transcript, mic/camera) |
+| `/coach/[interviewId]` | Voice coaching room for a scored interview |
+| `/warmup` | Five-minute warm-up for the open workspace: three questions, no score |
+| `/dashboard/coaching/[interviewId]` | Text coaching chat for a scored interview |
 
-The interview room can request the microphone and camera. It does not start an AI voice session yet. See Authentication above for sign-in.
+After a call, the browser saves the transcript and History waits for scoring. Calls of three minutes or less skip scoring.
 
 ## Server structure
 
@@ -157,7 +168,8 @@ server/
 
 ## Product notes
 
-- A person can practise with a role and experience level. A CV is optional and is uploaded from Settings to private Supabase storage. The job description screen is not in this frontend pass.
+- Practise with a technology or business role, experience level, category, difficulty, duration and interviewer style. CV and job description text are optional (profile or workspace).
 - Feedback is coaching. It does not predict hiring.
 - The camera stays in the browser. Video is not uploaded.
 - The voice orb is the interviewer.
+- Code-assessment interviews (GitHub repo / live preview) are out of scope for the product docs.

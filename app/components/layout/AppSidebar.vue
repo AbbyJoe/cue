@@ -83,6 +83,7 @@ const groups = [
     label: 'Review',
     items: [
       { label: 'History', to: '/dashboard/history', icon: 'Clock' },
+      { label: 'Coaching', to: '/dashboard/coaching', icon: 'Messages2' },
       { label: 'Progress', to: '/dashboard/progress', icon: 'Chart2' },
     ],
   },

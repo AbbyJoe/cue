@@ -2,7 +2,7 @@
  * Page-level access on full page loads. Client-side navigation is handled by
  * app/middleware/auth.global.ts. Data access is enforced separately by RLS.
  */
-const protectedPrefixes = ['/dashboard', '/interview']
+const protectedPrefixes = ['/dashboard', '/interview', '/coach', '/warmup']
 const guestOnly = ['/auth/login', '/auth/signup']
 
 function matches(path: string, prefix: string) {

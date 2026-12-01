@@ -91,7 +91,8 @@ One row per completed voice interview. Migration: `20261119120000_interviews.sql
 | `id` | `uuid` | Primary key. |
 | `user_id` | `uuid` | References `auth.users(id)` with `on delete cascade`. |
 | `conversation_id` | `text` | ElevenLabs conversation id. Unique, so a retried webhook updates the same row. |
-| `role`, `level`, `category`, `difficulty`, `duration`, `style` | `text` | The setup labels sent into the agent. |
+| `role`, `level`, `category`, `difficulty`, `duration`, `style` | `text` | The setup labels sent into the agent. `duration` is the length chosen at setup. |
+| `duration_seconds` | `integer` | How long the call actually lasted. Added in `20261201010000_interview_duration.sql`. Null for older interviews, which show the chosen length instead. |
 | `transcript` | `jsonb` | `[{ "from": "you" \| "interviewer", "text": "..." }]`. |
 | `feedback` | `jsonb` | xAI assessment: `summary`, `scores`, `strengths`, `improvements`. Null until scoring finishes. |
 | `created_at` | `timestamptz` | Set on insert. |
@@ -99,6 +100,68 @@ One row per completed voice interview. Migration: `20261119120000_interviews.sql
 RLS lets a signed-in user **select** only their own rows. The ElevenLabs webhook writes with the Supabase secret key (`NUXT_SUPABASE_SECRET_KEY`), because the request has no user session.
 
 `GET /api/v1/interviews` returns the signed-in person's rows, newest first.
+
+`DELETE /api/v1/interviews/:id` deletes one of the person's interviews. Its coaching sessions go with it (`on delete cascade`). The server then asks ElevenLabs to delete the matching conversations, as a best effort: if that call fails it is logged, and the Cue copy is still gone.
+
+## `public.coaching_sessions`
+
+One row per coaching conversation about a scored interview (PRD §14.2). Migration: `20261201000000_coaching_sessions.sql`.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | `uuid` | Primary key. |
+| `user_id` | `uuid` | References `auth.users(id)` with `on delete cascade`. |
+| `interview_id` | `uuid` | The interview being discussed. References `interviews(id)` with `on delete cascade`. |
+| `conversation_id` | `text` | ElevenLabs conversation id for voice sessions, unique, so the browser save and the webhook don't both write. `null` for text. |
+| `mode` | `text` | `voice` or `text`. |
+| `transcript` | `jsonb` | `[{ "from": "you" \| "coach", "text": "..." }]`. |
+| `takeaways` | `jsonb` | Two or three short strings xAI draws from the conversation. Empty if that step failed. |
+| `duration_seconds` | `integer` | Voice sessions under 60 seconds don't count towards the one-voice-session-per-interview limit. |
+| `completed_takeaways` | `jsonb` | Positions in `takeaways` ticked off on the Coaching page, e.g. `[0, 2]`. Added in `20261201020000_takeaway_progress.sql`. |
+| `created_at` | `timestamptz` | Set on insert. |
+
+RLS lets a signed-in user **select** only their own rows. The server writes with the secret key after checking the user owns the interview.
+
+| Endpoint | What it does |
+| --- | --- |
+| `POST /api/v1/coaching/session` | Checks the interview is the user's and is scored, enforces the voice limit, and returns an ElevenLabs token plus the coach's context. |
+| `POST /api/v1/coaching` | Saves a finished voice or text session and works out takeaways. |
+| `GET /api/v1/coaching` | The user's coaching sessions, optionally `?interviewId=`. Returns `[]` until the migration has run. |
+| `POST /api/v1/coaching/chat` | The coach's next text message, from the conversation so far. |
+| `PATCH /api/v1/coaching/:id` | `{ index, done }`: tick a takeaway off or on. |
+| `GET /api/v1/coaching/context` | The interview being coached, for the chat side panel, and whether voice is still available. |
+
+## Weekly practice goal
+
+`profiles.weekly_goal` (`smallint`, 1–7, default 3): practice days per week. Added in `20261201030000_practice_goal_and_attempts.sql`. It is read and saved separately from the rest of the profile, so profiles keep working before the migration runs.
+
+`GET /api/v1/practice/activity` returns when the person practised over the last year, across all workspaces: scored interviews, coaching sessions and warm-ups. The browser groups them into days in its own time zone.
+
+## `public.answer_attempts`
+
+Short practice outside a full interview. Today: warm-ups. Later: retries and drills (PRD §14.4, §14.5). Migration: `20261201030000_practice_goal_and_attempts.sql`.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | `uuid` | Primary key. |
+| `user_id` | `uuid` | References `auth.users(id)` with `on delete cascade`. |
+| `source` | `text` | `warmup`, `retry` or `drill`. |
+| `interview_id`, `question_index` | `uuid`, `integer` | For retries: the original interview and the question's position in it. |
+| `workspace_id` | `uuid` | `null` for General practice. |
+| `question` | `text` | The question, or for a warm-up its three questions on separate lines. |
+| `category`, `level`, `difficulty` | `text` | As asked. Warm-ups are `Warm-up` and `Guided`. |
+| `conversation_id` | `text` | ElevenLabs id, unique, so the browser save and the webhook don't both write. |
+| `transcript` | `jsonb` | Same line shape as interviews. |
+| `feedback` | `jsonb` | Single-answer feedback. `null` for warm-ups, which are not scored. |
+| `duration_seconds` | `integer` | How long the call lasted. |
+| `created_at` | `timestamptz` | Set on insert. |
+
+RLS lets a signed-in user **select** their own rows. The server writes after checking ownership.
+
+| Endpoint | What it does |
+| --- | --- |
+| `POST /api/v1/warmups/session` | Picks three questions for the open workspace and returns an interviewer-agent token with `session_kind = warmup`. |
+| `POST /api/v1/attempts` | Saves a finished warm-up. |
 
 ## Storage: `cvs` bucket
 

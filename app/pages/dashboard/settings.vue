@@ -43,6 +43,10 @@
             <Select id="specialisation" v-model="form.specialisation" label="Specialisation" :options="roles" />
             <Select id="level" v-model="form.level" label="Experience level" :options="levels" />
             <div class="sm:col-span-2">
+              <Select id="weekly-goal" v-model="form.weeklyGoal" label="Weekly practice goal" :options="goalOptions" />
+              <p class="mt-1.5 text-xs text-ink-faint">An interview, a coaching session or a warm-up counts as a practice day.</p>
+            </div>
+            <div class="sm:col-span-2">
               <Field
                 id="target-role"
                 v-model="form.targetRole"
@@ -119,7 +123,11 @@ const { profile, load, save: saveProfile, uploadCv, removeCv } = useProfile()
 const toast = useToast()
 
 // Editable copy of the profile. Filled once it has loaded.
-const form = reactive({ firstName: '', lastName: '', specialisation: 'frontend', level: 'senior', targetRole: '', goals: '', jobDescription: '' })
+const form = reactive({ firstName: '', lastName: '', specialisation: 'frontend', level: 'senior', targetRole: '', goals: '', jobDescription: '', weeklyGoal: '3' })
+const goalOptions = [1, 2, 3, 4, 5, 6, 7].map((days) => ({
+  value: String(days),
+  label: days === 7 ? 'Every day' : `${days} ${days === 1 ? 'day' : 'days'} a week`,
+}))
 const errors = reactive({ firstName: '', lastName: '' })
 const saving = ref(false)
 const cvBusy = ref(false)
@@ -140,6 +148,7 @@ onMounted(async () => {
     targetRole: p.targetRole,
     goals: p.goals,
     jobDescription: p.jobDescription,
+    weeklyGoal: String(p.weeklyGoal ?? 3),
   })
 })
 
@@ -153,7 +162,7 @@ async function save() {
 
   saving.value = true
   try {
-    await saveProfile({ ...form })
+    await saveProfile({ ...form, weeklyGoal: Number(form.weeklyGoal) })
     toast.success('Changes saved')
   } catch {
     toast.error('Couldn’t save your changes', { description: 'Please try again.' })

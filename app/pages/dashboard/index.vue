@@ -48,6 +48,9 @@
       </div>
     </article>
 
+    <!-- Weekly practice goal, with a warm-up shortcut when a workspace is open -->
+    <WeeklyGoalCard :workspace-name="active?.name" />
+
     <!-- Quick start by category -->
     <div class="mt-12 flex items-end justify-between gap-4">
       <div>

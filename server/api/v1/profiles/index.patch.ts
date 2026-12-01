@@ -30,6 +30,15 @@ export default defineEventHandler(async (event) => {
     error = (await supabase.from('profiles').update(withoutJob).eq('id', user.id)).error
   }
 
+  // Saved separately, so the rest of the profile still saves before the weekly goal migration runs.
+  const goal = Number(body.weeklyGoal)
+  if (!error && Number.isInteger(goal) && goal >= 1 && goal <= 7) {
+    const saved = await supabase.from('profiles').update({ weekly_goal: goal }).eq('id', user.id)
+    if (saved.error && !saved.error.message.includes('weekly_goal')) {
+      error = saved.error
+    }
+  }
+
   if (error) {
     console.error('[profiles] update failed:', error.message)
     throw createError({ statusCode: 500, statusMessage: 'Could not save your profile.' })

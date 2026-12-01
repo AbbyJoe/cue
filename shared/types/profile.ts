@@ -15,6 +15,8 @@ export interface Profile {
   targetRole: string
   goals: string
   jobDescription: string
+  /** Practice days per week the candidate is aiming for, 1 to 7. */
+  weeklyGoal: number
   /** Words read from the CV. Empty when the file could not be read. */
   cvText: string
   cv: ProfileCv | null

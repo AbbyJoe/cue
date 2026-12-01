@@ -32,6 +32,7 @@ export default defineNuxtConfig({
     xaiMaxTokens: process.env.NUXT_XAI_MAX_TOKENS,
     elevenlabsApiKey: process.env.NUXT_ELEVENLABS_API_KEY,
     elevenlabsAgentId: process.env.NUXT_ELEVENLABS_AGENT_ID,
+    elevenlabsCoachAgentId: process.env.NUXT_ELEVENLABS_COACH_AGENT_ID,
     elevenlabsWebhookSecret: process.env.NUXT_ELEVENLABS_WEBHOOK_SECRET,
     public: {
       // Full address of the live site, used for share images, canonical links and the sitemap.

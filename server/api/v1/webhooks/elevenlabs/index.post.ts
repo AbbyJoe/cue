@@ -1,4 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
+import { recordWarmupTranscription } from '../../../../utils/attempts'
+import { recordCoachingTranscription } from '../../../../utils/coaching'
 import { recordTranscription } from '../../../../utils/interviews'
 
 /**
@@ -30,7 +32,17 @@ export default defineEventHandler(async (event) => {
 
   if (payload.type === 'post_call_transcription') {
     try {
-      await recordTranscription(payload.data)
+      // Both agents post here. A coaching call must never be scored as an interview.
+      const coachAgentId = useRuntimeConfig(event).elevenlabsCoachAgentId
+      const kind = payload.data?.conversation_initiation_client_data?.dynamic_variables?.session_kind
+      const isCoaching = kind === 'coaching' || Boolean(coachAgentId && payload.data?.agent_id === coachAgentId)
+      if (isCoaching) {
+        await recordCoachingTranscription(payload.data)
+      } else if (kind === 'warmup') {
+        await recordWarmupTranscription(payload.data)
+      } else {
+        await recordTranscription(payload.data)
+      }
     } catch (error) {
       if (error && typeof error === 'object' && 'statusCode' in error) {
         throw error

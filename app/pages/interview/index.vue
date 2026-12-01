@@ -94,6 +94,27 @@
       </section>
       <p v-if="message" class="text-center text-[13px] text-danger">{{ message }}</p>
 
+      <!-- Case brief: the prompt only. The interviewer shares figures when asked; the notes pad is for jotting them down. -->
+      <section v-if="interviewContext.caseStudy" class="card grid gap-4 p-5 lg:col-start-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" aria-labelledby="case-brief">
+        <div>
+          <p class="text-[13px] text-ink-faint">Case brief · {{ interviewContext.caseStudy.industry }}</p>
+          <h2 id="case-brief" class="mt-1 text-base font-semibold">{{ interviewContext.caseStudy.title }}</h2>
+          <p class="mt-2 text-sm leading-6 text-ink-soft">{{ interviewContext.caseStudy.prompt }}</p>
+          <p class="mt-3 text-xs text-ink-faint">Ask the interviewer for the data you need. Structure first, then numbers.</p>
+        </div>
+        <div>
+          <label for="case-notes" class="mb-1.5 block text-[13px] font-medium">Your notes</label>
+          <textarea
+            id="case-notes"
+            v-model="caseNotes"
+            rows="5"
+            class="field resize-none font-normal tabular-nums"
+            placeholder="Figures, your structure, quick maths…"
+          />
+          <p class="mt-1 text-xs text-ink-faint">Only on this screen. Not saved or scored.</p>
+        </div>
+      </section>
+
       <aside v-if="transcriptOpen" class="flex h-[clamp(16rem,48vh,26rem)] flex-col self-start overflow-hidden rounded-[1.25rem] border border-line bg-surface">
         <div class="shrink-0 border-b border-line px-5 pb-4 pt-[1.1rem]">
           <h2 class="text-base font-semibold">Transcript</h2>
@@ -152,7 +173,10 @@
 </template>
 
 <script setup lang="ts">
-import { labelFor, readSetup } from '~/utils/interview'
+import type { CaseStudy } from '~/data/cases'
+import { pickCase } from '~/data/cases'
+import type { NegotiationDetails } from '~/utils/interview'
+import { emptyNegotiation, labelFor, readNegotiation, readSetup } from '~/utils/interview'
 
 definePageMeta({ layout: 'interview' })
 useHead({ title: 'Interview' })
@@ -163,7 +187,25 @@ const summary = computed(() => {
   return `${labelFor('role', setup.value.role)} · ${labelFor('level', setup.value.level)} · ${labelFor('category', setup.value.category)}`
 })
 
-const interviewContext = ref({ targetRole: '', goals: '', jobDescription: '', cv: '', workspaceId: '' })
+const interviewContext = ref<{
+  targetRole: string
+  goals: string
+  jobDescription: string
+  cv: string
+  workspaceId?: string
+  negotiation: NegotiationDetails
+  caseStudy: CaseStudy | null
+}>({
+  targetRole: '',
+  goals: '',
+  jobDescription: '',
+  cv: '',
+  workspaceId: '',
+  negotiation: setup.value.category === 'salary' ? readNegotiation(route.query) : { ...emptyNegotiation },
+  // Picked once per room, so the brief on screen matches what the interviewer was given.
+  caseStudy: setup.value.category === 'case' ? pickCase(setup.value.level) : null,
+})
+const caseNotes = ref('')
 const {
   status: sessionStatus,
   mode,
@@ -362,6 +404,13 @@ async function leave(finished = sessionStatus.value === 'connected' || lines.val
         jobDescription: extra.jobDescription,
         cv: extra.cv,
         workspaceId: extra.workspaceId,
+        salaryTarget: extra.negotiation.target,
+        salaryOffer: extra.negotiation.offer,
+        salaryCurrency: extra.negotiation.currency,
+        salaryOther: extra.negotiation.other,
+        caseTitle: extra.caseStudy?.title ?? '',
+        casePrompt: extra.caseStudy?.prompt ?? '',
+        caseStrongAnswer: extra.caseStudy?.strongAnswer ?? '',
       },
     }).catch(() => {})
   }
@@ -390,6 +439,7 @@ onMounted(async () => {
     await loadWorkspaces().catch(() => {})
     const workspace = active.value
     interviewContext.value = {
+      ...interviewContext.value,
       targetRole: workspace?.name || profile.targetRole,
       goals: workspace?.goals || profile.goals,
       jobDescription: workspace?.jobDescription || profile.jobDescription,

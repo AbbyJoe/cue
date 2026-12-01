@@ -1,5 +1,5 @@
 // Client-side navigation guard. Full page loads are checked by server/middleware/auth.ts.
-const protectedPrefixes = ['/dashboard', '/interview']
+const protectedPrefixes = ['/dashboard', '/interview', '/coach', '/warmup']
 const guestOnly = ['/auth/login', '/auth/signup']
 
 function matches(path: string, prefix: string) {

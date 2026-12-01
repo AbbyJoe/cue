@@ -114,6 +114,49 @@ export const lessons: Lesson[] = [
     example: 'A junior engineer wanted to cache an entire dashboard response. I asked what would be wrong if one widget changed and the rest stayed old. They split the cache by widget and added a short expiry. The page got faster, and they could explain the choice in review without me speaking for them.',
     exercise: 'Describe one time you changed someone else’s approach. Include the question you asked, not only the answer you preferred.',
   },
+  {
+    slug: 'salary-expectations',
+    title: 'Salary expectations',
+    category: 'Recruitment and HR',
+    summary: 'State a number calmly, explain it, and keep the conversation open.',
+    purpose: 'Agree pay that reflects the role and your value, without damaging the relationship before you start.',
+    evaluates: 'Whether you have a clear range, can explain it without apologising, and can respond to pushback with reasons rather than pressure.',
+    mistakes: [
+      'Naming a number with no reasoning, or apologising for it.',
+      'Accepting the first offer on the spot because the silence feels awkward.',
+      'Negotiating only on base salary when the start date, bonus or flexibility matter just as much to you.',
+    ],
+    structure: [
+      'Thank them and show you are keen on the role.',
+      'Give a range based on your own research, with the bottom of it a figure you would accept.',
+      'Explain the range with the scope of the role and the impact you bring.',
+      'If they push back, ask what flexibility they have, and consider the whole package.',
+    ],
+    example: 'Thank you, I am excited about this role. Based on the scope we discussed and what I have seen for similar senior roles, I am looking for 90 to 100 thousand. That reflects leading the checkout rebuild from day one. Is there flexibility in the base, or in the bonus, to get closer to that?',
+    exercise: 'Write down your range and one sentence explaining it. Say it out loud until you can do it without softening words like “just” or “maybe”.',
+  },
+  {
+    slug: 'case-interview',
+    title: 'How to approach a case interview',
+    category: 'Role-specific',
+    summary: 'Structure the problem out loud before you reach for numbers.',
+    purpose: 'Show how you break down an unfamiliar business problem, use data, and reach a recommendation under time pressure.',
+    evaluates: 'A clear structure, sensible questions, accurate simple maths, and a recommendation you can defend.',
+    mistakes: [
+      'Jumping to a solution before understanding the question.',
+      'Using a memorised framework that does not fit the case.',
+      'Doing maths silently, so the interviewer cannot follow or help.',
+      'Ending with a list of findings instead of a recommendation.',
+    ],
+    structure: [
+      'Repeat the question in your own words and confirm the goal.',
+      'Lay out two to four areas you will look at, and say why.',
+      'Ask for the data you need, one area at a time, and say what each number tells you.',
+      'Close with a recommendation, the main reason, and the biggest risk.',
+    ],
+    example: 'So the goal is to explain a 20% fall in profit with flat revenue. Since revenue has not moved, I will start with costs, splitting them into ingredients, staff and rent. Could you tell me how each has changed? … Ingredients are up 18%, so that is the main driver. I would recommend a modest price rise, since competitors have already moved, and a review of our bean supplier, while watching customer numbers closely.',
+    exercise: 'Take any business you know. In two minutes, out loud, structure why its profits might fall. Then pick the one question you would ask first.',
+  },
 ]
 
 export function lessonBySlug(slug: string) {
